@@ -67,4 +67,12 @@ class TicketServiceTest {
 
     assertEquals(List.of(ticket), service.findByStatus(Ticket.Status.OPEN).toList());
   }
+
+  @Test
+  void deleteAsksTheSink() {
+    when(sink.deleteById(ID)).thenReturn(true);
+
+    assertTrue(service.delete(ID));
+    verify(sink).deleteById(ID);
+  }
 }

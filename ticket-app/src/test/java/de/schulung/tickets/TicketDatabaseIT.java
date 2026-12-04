@@ -70,4 +70,44 @@ class TicketDatabaseIT {
 
     assertThat(changes).hasNumberOfChanges(0);
   }
+
+  @Test
+  void deleteRemovesTheRow() {
+    String title = "Test " + UUID.randomUUID();
+    given()
+        .formParam("title", title)
+        .when()
+        .post("/create-ticket");
+    // Read the id of the new ticket directly from the database. EclipseLink (Liberty) stores
+    // a UUID as BINARY(16), Hibernate (WildFly) as UUID - the cast reads both as a UUID.
+    Object id = connection.request("SELECT CAST(ID AS UUID) AS ID FROM TICKET WHERE TITLE = ?")
+        .parameters(title)
+        .build()
+        .getRow(0)
+        .getColumnValue("ID")
+        .getValue();
+
+    changes.setStartPointNow();
+    given()
+        .formParam("id", id.toString())
+        .when()
+        .post("/delete-ticket");
+    changes.setEndPointNow();
+
+    assertThat(changes)
+        .hasNumberOfChanges(1)
+        .change().isDeletion()
+        .rowAtStartPoint()
+        .value("TITLE").isEqualTo(title);
+  }
+
+  @Test
+  void deletingUnknownTicketIsNotFound() {
+    given()
+        .formParam("id", UUID.randomUUID().toString())
+        .when()
+        .post("/delete-ticket")
+        .then()
+        .statusCode(404);
+  }
 }

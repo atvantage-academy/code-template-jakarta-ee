@@ -52,4 +52,8 @@ public class TicketService {
     ticket.setCreatedAt(LocalDateTime.now());
     return sink.save(ticket);
   }
+
+  public boolean delete(UUID id) {
+    return sink.deleteById(id);
+  }
 }
