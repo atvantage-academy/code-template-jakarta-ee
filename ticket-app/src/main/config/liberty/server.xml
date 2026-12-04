@@ -12,6 +12,7 @@
     <feature>jsonb-3.0</feature>
     <feature>data-1.0</feature>
     <feature>mpConfig-3.1</feature>
+    <feature>mpJwt-2.1</feature>
   </featureManager>
 
   <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
@@ -33,7 +34,7 @@
   <cors domain="/api"
         allowedOrigins="http://localhost:8000"
         allowedMethods="GET, POST, PATCH, DELETE, OPTIONS"
-        allowedHeaders="Accept, Content-Type"
+        allowedHeaders="Accept, Content-Type, Authorization"
         exposeHeaders="Location"
         maxAge="3600"/>
 
