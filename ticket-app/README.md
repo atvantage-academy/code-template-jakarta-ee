@@ -111,3 +111,7 @@ Was unter WildFly anders ist:
 Die Daten liegen in einer H2-Datenbank als Datei unter `target/ticketdb`. Dev-Modus und `mvn verify` öffnen dieselbe Datei (`AUTO_SERVER=TRUE`), die Tests prüfen sie mit AssertJ-DB. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
 
 Ändert sich das Datenmodell (ein neues Feld), braucht es eine frische Datenbank: Die `persistence.xml` legt nur fehlende Tabellen an, keine fehlenden Spalten.
+
+## Lombok und MapStruct
+
+Getter, Setter und Mapper entstehen beim Übersetzen (Annotation Processing). In der IDE braucht Lombok Unterstützung – in IntelliJ IDEA eingebaut, in Eclipse als Plugin. Die erzeugten Mapper liegen nach dem Bauen unter `target/generated-sources/annotations`.
