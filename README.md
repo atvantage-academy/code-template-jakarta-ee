@@ -80,6 +80,10 @@ Unter [`vorlagen/`](vorlagen/) liegt, was die Übungen vorgeben:
 
 ## Bauen und starten
 
+Jedes Projekt hat eine eigene `README.md` – `ticket-app/README.md` und, wo es ihn gibt,
+`users-service/README.md` – mit der Anleitung für genau diesen Stand: bauen, im Dev-Modus
+starten, nach dem Bauen starten und was das Thema der Übung dazu braucht. Das Wichtigste:
+
 Voraussetzungen: **JDK 21** und ein **installiertes Maven** (3.9 oder neuer) – bewusst ohne
 Wrapper. Container (Docker, Podman) braucht es **nicht**: Die Datenbank ist H2 als Datei unter
 `ticket-app/target/`.

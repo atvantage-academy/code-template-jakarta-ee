@@ -1,15 +1,14 @@
 root = true
 
+# Einheitlich für alle Dateien: 2 Leerzeichen Einrückung
 [*]
 charset = utf-8
 end_of_line = lf
 insert_final_newline = true
 indent_style = space
-indent_size = 4
+indent_size = 2
 trim_trailing_whitespace = true
 
-[*.{yml,yaml,json,html,css,js,jsp}]
-indent_size = 2
-
+# Zwei Leerzeichen am Zeilenende sind in Markdown ein Zeilenumbruch
 [*.md]
 trim_trailing_whitespace = false
