@@ -29,6 +29,8 @@ public class CreateTicketServlet extends HttpServlet {
   TicketService ticketService;
   @Inject
   Validator validator;
+  @Inject
+  TicketWebDtoMapper mapper;
 
   @Override
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -68,7 +70,7 @@ public class CreateTicketServlet extends HttpServlet {
       response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
       request.setAttribute("errors", errors);
       request.setAttribute("form", ticket);
-      request.setAttribute("tickets", ticketService.findAll().toList());
+      request.setAttribute("tickets", ticketService.findAll().map(mapper::toDto).toList());
       request.getRequestDispatcher("/WEB-INF/views/tickets.jsp").forward(request, response);
       return;
     }
