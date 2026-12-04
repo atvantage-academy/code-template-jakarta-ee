@@ -5,6 +5,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -20,17 +21,22 @@ import java.util.stream.Stream;
 public class TicketService {
 
   private final TicketSink sink;
+  private final Ticket.Priority defaultPriority;
 
+  // The default priority comes from the configuration (MicroProfile Config), not from code.
   @Inject
-  public TicketService(TicketSink sink) {
+  public TicketService(TicketSink sink,
+                       @ConfigProperty(name = "tickets.default-priority", defaultValue = "MEDIUM")
+                       Ticket.Priority defaultPriority) {
     this.sink = sink;
+    this.defaultPriority = defaultPriority;
   }
 
   // Only for the CDI container: for an @ApplicationScoped bean it creates a stand-in (proxy),
   // and that needs a constructor without parameters. The proxy is also where interceptors
   // like @LogPerformance come in.
   protected TicketService() {
-    this(null);
+    this(null, null);
   }
 
   public Stream<Ticket> findAll() {
@@ -53,6 +59,9 @@ public class TicketService {
   // an invalid ticket leads to a ConstraintViolationException.
   public Ticket create(@Valid @NotNull Ticket ticket) {
     ticket.setCreatedAt(LocalDateTime.now());
+    if (ticket.getPriority() == null) {
+      ticket.setPriority(defaultPriority);
+    }
     return sink.save(ticket);
   }
 }

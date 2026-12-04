@@ -58,8 +58,9 @@
   <p>
     <label for="priority">Priorität</label><br>
     <select id="priority" name="priority">
+      <option value="" selected>Standard</option>
       <option value="LOW">Niedrig</option>
-      <option value="MEDIUM" selected>Mittel</option>
+      <option value="MEDIUM">Mittel</option>
       <option value="HIGH">Hoch</option>
     </select>
   </p>
