@@ -4,6 +4,7 @@ import io.restassured.RestAssured;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
@@ -97,6 +98,17 @@ class TicketServletsIT {
   void ticketWithoutTitleIsRejected() {
     given()
         .formParam("title", "")
+        .when()
+        .post("/create-ticket")
+        .then()
+        .statusCode(400);
+  }
+
+  @Test
+  void dueDateTooFarInTheFutureIsRejected() {
+    given()
+        .formParam("title", uniqueTitle())
+        .formParam("dueDate", LocalDate.now().plusYears(2).toString())
         .when()
         .post("/create-ticket")
         .then()
