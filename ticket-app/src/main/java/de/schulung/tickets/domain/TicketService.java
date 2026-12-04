@@ -55,4 +55,15 @@ public class TicketService {
     ticket.setCreatedAt(LocalDateTime.now());
     return sink.save(ticket);
   }
+
+  /**
+   * Sets the status of a ticket. Empty if there is no ticket with this id.
+   */
+  public Optional<Ticket> changeStatus(UUID id, @NotNull Ticket.Status status) {
+    return sink.findById(id)
+        .map(ticket -> {
+          ticket.setStatus(status);
+          return sink.update(ticket);
+        });
+  }
 }
