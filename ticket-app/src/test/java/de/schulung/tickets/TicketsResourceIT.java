@@ -16,6 +16,8 @@ import static org.hamcrest.Matchers.hasItem;
 
 class TicketsResourceIT {
 
+  private static final String AGENT_TOKEN = JwtTokens.token("alice", "agent");
+
   @BeforeAll
   static void setUp() {
     RestAssured.baseURI = System.getProperty("app.url", "http://localhost:9080");
@@ -24,6 +26,7 @@ class TicketsResourceIT {
   // Creates a ticket over the API and returns its id.
   private static String createTicket(String title) {
     return given()
+        .auth().oauth2(AGENT_TOKEN)
         .contentType(ContentType.JSON)
         .body("""
             { "title": "%s" }
@@ -105,6 +108,7 @@ class TicketsResourceIT {
     String title = "Test " + UUID.randomUUID();
 
     String location = given()
+        .auth().oauth2(AGENT_TOKEN)
         .contentType(ContentType.JSON)
         .accept(ContentType.JSON)
         .body("""
@@ -136,6 +140,7 @@ class TicketsResourceIT {
   @Test
   void createWithoutPriorityUsesTheConfiguredDefault() {
     given()
+        .auth().oauth2(AGENT_TOKEN)
         .contentType(ContentType.JSON)
         .body("""
             { "title": "Test %s" }
@@ -150,6 +155,7 @@ class TicketsResourceIT {
   @Test
   void invalidTicketIsBadRequestWithViolations() {
     given()
+        .auth().oauth2(AGENT_TOKEN)
         .contentType(ContentType.JSON)
         .body("""
             { "title": "ab", "dueDate": "%s" }
@@ -161,6 +167,33 @@ class TicketsResourceIT {
         .contentType("application/problem+json")
         .body("violations.field", hasItem("title"))
         .body("violations.field", hasItem("dueDate"));
+  }
+
+  @Test
+  void createWithoutTokenIsUnauthorized() {
+    given()
+        .contentType(ContentType.JSON)
+        .body("""
+            { "title": "Test %s" }
+            """.formatted(UUID.randomUUID()))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(401);
+  }
+
+  @Test
+  void createWithoutRoleIsForbidden() {
+    given()
+        .auth().oauth2(JwtTokens.token("bob", "viewer"))
+        .contentType(ContentType.JSON)
+        .body("""
+            { "title": "Test %s" }
+            """.formatted(UUID.randomUUID()))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(403);
   }
 
   @Test

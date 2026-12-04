@@ -101,6 +101,7 @@ Was unter WildFly anders ist:
 - CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
 - Jakarta Data: Das Profil übersetzt `WildFlyTicketRepository` als Repository – ohne `dataStore` und mit `@Find` statt Query by Method Name. Die Implementierung erzeugt Hibernate beim Übersetzen.
 - Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
+- Das Token verlangt `src/main/config/wildfly/web.xml`; `@RolesAllowed` allein prüft unter WildFly nur die Rolle.
 
 ## Adressen
 
@@ -135,3 +136,17 @@ TICKETS_DEFAULT_PRIORITY=HIGH
 ```
 
 Die Integrationstests erwarten die Vorgabe `MEDIUM` – nimm die Zeile vor `mvn verify` wieder heraus.
+
+## Tokens für die REST-API
+
+Anlegen über die REST-API verlangt ein JWT mit der Rolle `agent`. Gib Tokens für `curl` aus (der private Schlüssel unter `src/test/resources` ist ein Schulungsschlüssel):
+
+```bash
+java src/test/java/de/schulung/tickets/JwtTokens.java
+```
+
+Lege damit ein Ticket an – ersetze `<TOKEN>` durch das Token von `alice`:
+
+```bash
+curl -i -X POST http://localhost:9080/api/tickets -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" -d '{"title":"Mit Token angelegt"}'
+```
