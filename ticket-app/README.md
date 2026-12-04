@@ -101,6 +101,7 @@ Was unter WildFly anders ist:
 - CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
 - Jakarta Data: Das Profil übersetzt `WildFlyTicketRepository` als Repository – ohne `dataStore` und mit `@Find` statt Query by Method Name. Die Implementierung erzeugt Hibernate beim Übersetzen.
 - Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
+- Health steht unter <http://localhost:9990/health>, am Verwaltungsport.
 
 ## Adressen
 
@@ -109,6 +110,7 @@ Was unter WildFly anders ist:
 | <http://localhost:9080/> | Startseite |
 | <http://localhost:9080/tickets> | Tickets als HTML (Servlets und JSP), Filter per `?status=` |
 | <http://localhost:9080/api/tickets> | REST-API (JSON) nach `vorlagen/openapi.yaml` |
+| <http://localhost:9080/health/ready> | Readiness (und `/health/live`) |
 
 ## Datenbank
 
