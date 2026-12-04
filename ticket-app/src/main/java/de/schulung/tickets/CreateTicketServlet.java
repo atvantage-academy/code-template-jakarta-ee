@@ -1,5 +1,6 @@
 package de.schulung.tickets;
 
+import jakarta.inject.Inject;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,7 +17,8 @@ import java.time.format.DateTimeParseException;
 @WebServlet("/create-ticket")
 public class CreateTicketServlet extends HttpServlet {
 
-  private final TicketStore store = TicketStore.getInstance();
+  @Inject
+  TicketService ticketService;
 
   @Override
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -52,7 +54,7 @@ public class CreateTicketServlet extends HttpServlet {
       }
     }
 
-    store.add(ticket);
+    ticketService.create(ticket);
     response.sendRedirect(request.getContextPath() + "/tickets");
   }
 }

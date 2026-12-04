@@ -1,5 +1,6 @@
 package de.schulung.tickets;
 
+import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -18,7 +19,8 @@ import java.util.UUID;
 @WebServlet("/tickets")
 public class ReadTicketsServlet extends HttpServlet {
 
-  private final TicketStore store = TicketStore.getInstance();
+  @Inject
+  TicketService ticketService;
 
   @Override
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -34,7 +36,7 @@ public class ReadTicketsServlet extends HttpServlet {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid id: " + idParameter);
         return;
       }
-      var ticket = store.findById(id);
+      var ticket = ticketService.findById(id);
       if (ticket.isEmpty()) {
         response.sendError(HttpServletResponse.SC_NOT_FOUND, "Ticket " + id + " not found");
         return;
@@ -48,9 +50,9 @@ public class ReadTicketsServlet extends HttpServlet {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid status: " + statusParameter);
         return;
       }
-      tickets = store.findByStatus(status).toList();
+      tickets = ticketService.findByStatus(status).toList();
     } else {
-      tickets = store.findAll().toList();
+      tickets = ticketService.findAll().toList();
     }
 
     // The servlet decides what to show, the JSP how to show it (Model 2).
