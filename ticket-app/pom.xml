@@ -16,6 +16,8 @@
     <jakartaee-api.version>11.0.0</jakartaee-api.version>
     <h2.version>2.5.252</h2.version>
     <microprofile-config-api.version>3.1</microprofile-config-api.version>
+    <microprofile-rest-client-api.version>4.0</microprofile-rest-client-api.version>
+    <wiremock.version>3.13.2</wiremock.version>
     <junit.version>6.1.3</junit.version>
     <rest-assured.version>7.0.0</rest-assured.version>
     <assertj-db.version>3.0.2</assertj-db.version>
@@ -80,6 +82,12 @@
       <version>${microprofile-config-api.version}</version>
       <scope>provided</scope>
     </dependency>
+    <dependency>
+      <groupId>org.eclipse.microprofile.rest.client</groupId>
+      <artifactId>microprofile-rest-client-api</artifactId>
+      <version>${microprofile-rest-client-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
     <!-- Der JDBC-Treiber gehört in den Server, nicht ins WAR (siehe copyDependencies) -->
     <dependency>
       <groupId>com.h2database</groupId>
@@ -130,6 +138,13 @@
       <groupId>io.rest-assured</groupId>
       <artifactId>json-path</artifactId>
       <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Stellt im Test den users-service nach, ohne ihn zu starten -->
+    <dependency>
+      <groupId>org.wiremock</groupId>
+      <artifactId>wiremock-standalone</artifactId>
+      <version>${wiremock.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -333,6 +348,7 @@
                 <layer>jsonb</layer>
                 <layer>jakarta-data</layer>
                 <layer>microprofile-config</layer>
+                <layer>microprofile-rest-client</layer>
                 <layer>h2-driver</layer>
                 <layer>management</layer>
               </layers>
