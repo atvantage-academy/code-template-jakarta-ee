@@ -21,13 +21,13 @@ public class TicketDtoMapper {
     );
   }
 
-  // A new ticket is always open; without a priority it gets MEDIUM.
+  // A new ticket is always open. Without a priority, the TicketService applies the default.
   public Ticket toDomain(NewTicketDto dto) {
     Ticket ticket = new Ticket();
     ticket.setTitle(dto.title());
     ticket.setDescription(dto.description());
     ticket.setStatus(Ticket.Status.OPEN);
-    ticket.setPriority(dto.priority() == null ? Ticket.Priority.MEDIUM : dto.priority());
+    ticket.setPriority(dto.priority());
     ticket.setDueDate(dto.dueDate());
     return ticket;
   }

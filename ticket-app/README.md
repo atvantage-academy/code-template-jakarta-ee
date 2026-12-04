@@ -100,6 +100,7 @@ Was unter WildFly anders ist:
 - Die Datenquelle steht in `src/main/config/wildfly/tickets-ds.xml` statt in der `server.xml`.
 - CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
 - Jakarta Data: Das Profil übersetzt `WildFlyTicketRepository` als Repository – ohne `dataStore` und mit `@Find` statt Query by Method Name. Die Implementierung erzeugt Hibernate beim Übersetzen.
+- Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
 
 ## Adressen
 
@@ -124,3 +125,13 @@ jwebserver -d "$(pwd)/vorlagen/frontend" -p 8000
 ```
 
 Es läuft unter <http://localhost:8000>; die `server.xml` erlaubt diesen Ursprung per CORS.
+
+## Konfiguration
+
+Die Werte in `src/main/resources/META-INF/microprofile-config.properties` lassen sich ohne neuen Build überschreiben – etwa als Umgebungsvariable in `src/main/config/liberty/server.env`:
+
+```properties
+TICKETS_DEFAULT_PRIORITY=HIGH
+```
+
+Die Integrationstests erwarten die Vorgabe `MEDIUM` – nimm die Zeile vor `mvn verify` wieder heraus.
