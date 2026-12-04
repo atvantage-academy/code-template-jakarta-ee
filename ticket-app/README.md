@@ -101,6 +101,7 @@ Was unter WildFly anders ist:
 - CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
 - Jakarta Data: Das Profil übersetzt `WildFlyTicketRepository` als Repository – ohne `dataStore` und mit `@Find` statt Query by Method Name. Die Implementierung erzeugt Hibernate beim Übersetzen.
 - Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
+- Telemetry schalten die `otel.*`-Werte unter `<java-opts>` in der `pom.xml` ein – statt der `bootstrap.properties`. Die Spans stehen in `target/server/standalone/log/server.log`.
 
 ## Adressen
 
@@ -135,3 +136,7 @@ TICKETS_DEFAULT_PRIORITY=HIGH
 ```
 
 Die Integrationstests erwarten die Vorgabe `MEDIUM` – nimm die Zeile vor `mvn verify` wieder heraus.
+
+## Telemetry
+
+Traces und Metriken gehen auf die Konsole des Servers (`bootstrap.properties`). Im Dev-Modus siehst Du sie direkt, sonst in `target/liberty/wlp/usr/servers/defaultServer/logs/messages.log`.
