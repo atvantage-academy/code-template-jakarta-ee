@@ -1,29 +1,19 @@
 package de.schulung.tickets.boundary.web;
 
 import de.schulung.tickets.domain.Ticket;
-import jakarta.enterprise.context.ApplicationScoped;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingConstants;
 
 /**
- * Translates the domain model into what the JSP shows. Only this direction is needed.
- * The labels are mapped deliberately, not taken from Enum#name(): renaming a constant must
- * not change the page.
+ * Translates the domain model into what the JSP shows. MapStruct generates the copying;
+ * for status and priority it uses the label methods below (Ticket.Status -> String).
  */
-@ApplicationScoped
-public class TicketWebDtoMapper {
+@Mapper(componentModel = MappingConstants.ComponentModel.JAKARTA_CDI)
+public interface TicketWebDtoMapper {
 
-  public TicketWebDto toDto(Ticket ticket) {
-    return new TicketWebDto(
-        ticket.getId(),
-        ticket.getTitle(),
-        ticket.getDescription(),
-        label(ticket.getStatus()),
-        label(ticket.getPriority()),
-        ticket.getDueDate(),
-        ticket.getCreatedAt()
-    );
-  }
+  TicketWebDto toDto(Ticket ticket);
 
-  private static String label(Ticket.Status status) {
+  default String label(Ticket.Status status) {
     return switch (status) {
       case OPEN -> "Offen";
       case IN_PROGRESS -> "In Arbeit";
@@ -31,7 +21,7 @@ public class TicketWebDtoMapper {
     };
   }
 
-  private static String label(Ticket.Priority priority) {
+  default String label(Ticket.Priority priority) {
     return switch (priority) {
       case LOW -> "Niedrig";
       case MEDIUM -> "Mittel";

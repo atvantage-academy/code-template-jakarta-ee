@@ -15,11 +15,15 @@
 
     <jakartaee-api.version>11.0.0</jakartaee-api.version>
     <h2.version>2.5.252</h2.version>
+    <lombok.version>1.18.48</lombok.version>
+    <mapstruct.version>1.6.3</mapstruct.version>
+    <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
     <junit.version>6.1.3</junit.version>
     <rest-assured.version>7.0.0</rest-assured.version>
     <assertj-db.version>3.0.2</assertj-db.version>
     <mockito.version>5.25.0</mockito.version>
 
+    <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
     <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
     <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
     <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
@@ -65,6 +69,18 @@
       <version>${jakartaee-api.version}</version>
       <scope>provided</scope>
     </dependency>
+    <!-- Lombok erzeugt Getter und Setter beim Übersetzen, MapStruct die Mapper -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <version>${lombok.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+      <version>${mapstruct.version}</version>
+    </dependency>
     <!-- Der JDBC-Treiber gehört in den Server, nicht ins WAR (siehe copyDependencies) -->
     <dependency>
       <groupId>com.h2database</groupId>
@@ -104,6 +120,11 @@
       <plugins>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven-compiler-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-war-plugin</artifactId>
           <version>${maven-war-plugin.version}</version>
         </plugin>
@@ -135,6 +156,31 @@
       </plugins>
     </pluginManagement>
     <plugins>
+      <!-- Die Annotation Processors: Lombok zuerst, die Bindung sorgt dafür, dass MapStruct
+           die von Lombok erzeugten Getter und Setter sieht -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </path>
+            <path>
+              <groupId>org.mapstruct</groupId>
+              <artifactId>mapstruct-processor</artifactId>
+              <version>${mapstruct.version}</version>
+            </path>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok-mapstruct-binding</artifactId>
+              <version>${lombok-mapstruct-binding.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
       <!-- Unit-Tests (*Test) laufen ohne Server. Mockito kommt als Java-Agent in die JVM
            der Tests, statt sich zur Laufzeit selbst anzuhängen (sonst warnt die JVM). -->
       <plugin>
