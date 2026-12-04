@@ -1,0 +1,46 @@
+name: Build
+
+# Baut und testet jede Musterlösung: bei jedem Pull Request (auch gegen einen anderen
+# Lösungsbranch) und von Hand. mvn verify startet einen Open Liberty, führt die
+# Integrationstests gegen ihn aus und stoppt ihn wieder. Maven ist auf dem Runner
+# installiert – bewusst kein Wrapper.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [ticket-app, users-service]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check for project
+        id: project
+        run: |
+          if [ -f "${{ matrix.project }}/pom.xml" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Kein Projekt ${{ matrix.project }} in diesem Stand – übersprungen."
+          fi
+
+      - name: Set up JDK 21
+        if: steps.project.outputs.present == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and test
+        if: steps.project.outputs.present == 'true'
+        working-directory: ${{ matrix.project }}
+        run: mvn -B -ntp verify

@@ -1,0 +1,97 @@
+# Musterlösungen · Jakarta EE und MicroProfile mit Open Liberty
+
+Dieses Repository hält die **Musterlösungen** zu den Übungen der Schulung „Jakarta EE und
+MicroProfile mit Open Liberty“ der ATVANTAGE Academy. Die Übungen selbst stehen in der
+Lernenden-Unterlage.
+
+**Sieh hier erst nach, wenn Du es selbst versucht hast.** Der Wert einer Übung liegt im
+Suchen, nicht im Ergebnis – und im Kurs wird nach dem Weg gefragt, nicht nach der Lösung.
+
+## Die Lösungen stehen in den Pull Requests
+
+Zu jeder Übung gehört ein Branch `loesung/«übung»` und ein Pull Request (Entwurf). Er baut auf
+dem der vorherigen Übung auf, und sein Diff zeigt genau das, was **diese eine** Übung
+hinzufügt.
+
+➜ [Alle Lösungen ansehen](https://github.com/atvantage-academy/code-template-jakarta-ee/pulls)
+
+Dieselben Lösungen gibt es als Seiten – je Pull Request eine Version mit Dateibaum und Diff.
+Sie sind auch dort erreichbar, wo github.com gesperrt ist:
+
+➜ [Musterlösungen als Seiten](https://atvantage-academy.github.io/code-template-jakarta-ee/)
+
+Gebaut werden sie aus den Pull Requests (`.github/workflows/pages.yml`, Generator unter
+`.github/pages/`) – bei jedem Push auf `main`, bei jeder Änderung an einem Pull Request und
+von Hand mit `gh workflow run pages.yml`. Die lokale Vorschau beschreibt
+[`.github/pages/README-local.md`](.github/pages/README-local.md). Jeder Pull Request wird
+außerdem gebaut und getestet (`.github/workflows/build.yml`, `mvn verify`).
+
+## Ein Projekt, das mitwächst
+
+Die **Ticket-App** – Tickets wie bei GitHub Issues, nur abgespeckt – liegt in `ticket-app/`
+und wird von Übung zu Übung **fortgeschrieben**: von Servlets und JSP über CDI, Bean
+Validation und JPA bis zu einer REST-API, geschnitten nach Onion Architecture. Der Branch
+einer Übung enthält deshalb den vollständigen Stand danach.
+
+Die Reihenfolge des Hauptstrangs:
+
+| Übung | Branch |
+|---|---|
+| Projekt mit Maven und Open Liberty anlegen | `loesung/projekt-anlegen` |
+| Servlets: Tickets ausgeben | `loesung/servlets-tickets-ausgeben` |
+| Servlets: Ticket anlegen | `loesung/servlets-ticket-anlegen` |
+| Jakarta Pages (JSP) | `loesung/jsp` |
+| Dependency Injection mit CDI | `loesung/cdi` |
+| Bean Validation | `loesung/bean-validation` |
+| Persistenz mit Jakarta Persistence | `loesung/jpa` |
+| Integrationstests gegen den laufenden Liberty | `loesung/integrationstests` |
+| Tests mit Datenbank (AssertJ-DB) | `loesung/tests-mit-datenbank` |
+| Onion Architecture 1/3: Schichten | `loesung/onion-schichten` |
+| Onion Architecture 2/3: Dependency Inversion | `loesung/onion-dependency-inversion` |
+| Onion Architecture 3/3: Modell je Schicht | `loesung/onion-modell-je-schicht` |
+| Eigene Constraints | `loesung/eigene-constraints` |
+| REST: Tickets lesen | `loesung/rest-tickets-lesen` |
+| REST: Ticket anlegen | `loesung/rest-ticket-anlegen` |
+| Interceptors | `loesung/interceptors` |
+| Jakarta Data | `loesung/jakarta-data` |
+| MicroProfile Config | `loesung/microprofile-config` |
+
+**Seitenzweige** zweigen vom Stand ihres Moduls ab, und keine andere Lösung baut auf ihnen
+auf: die Wiederholungsübungen (`loesung/wiederholung-…`), die Wahlpool-Module zu MicroProfile
+(`loesung/mp-…`, alle vom Stand nach MicroProfile Config) und der Bonus
+`loesung/mapstruct-lombok`. REST Client und Fault Tolerance bringen einen zweiten Dienst mit,
+`users-service/`.
+
+## Vorlagen
+
+Unter [`vorlagen/`](vorlagen/) liegt, was die Übungen vorgeben:
+
+- [`openapi.yaml`](vorlagen/openapi.yaml) – die REST-Schnittstelle der Ticket-App (API-first).
+- [`frontend/`](vorlagen/frontend/) – ein statisches Frontend (HTML, CSS, JavaScript), das die
+  API anspricht. Starte es mit dem Webserver des JDK:
+
+  ```bash
+  jwebserver -d "$(pwd)/vorlagen/frontend" -p 8000
+  ```
+
+  Danach läuft es unter <http://localhost:8000>. Die Adresse der API steht in
+  `vorlagen/frontend/config.js`; der Liberty muss den Ursprung `http://localhost:8000` per CORS
+  erlauben (Übung „REST: Tickets lesen“).
+
+## Bauen und starten
+
+Voraussetzungen: **JDK 21** und ein **installiertes Maven** (3.9 oder neuer) – bewusst ohne
+Wrapper. Container (Docker, Podman) braucht es **nicht**: Die Datenbank ist H2 als Datei unter
+`ticket-app/target/`.
+
+Starte die Anwendung im Dev-Modus (Hot Reload, Tests auf Tastendruck):
+
+```bash
+cd ticket-app && mvn liberty:dev
+```
+
+Baue sie und führe alle Tests aus:
+
+```bash
+cd ticket-app && mvn verify
+```
