@@ -67,4 +67,24 @@ class TicketServiceTest {
 
     assertEquals(List.of(ticket), service.findByStatus(Ticket.Status.OPEN).toList());
   }
+
+  @Test
+  void changeStatusUpdatesTheTicket() {
+    Ticket ticket = new Ticket();
+    ticket.setStatus(Ticket.Status.OPEN);
+    when(sink.findById(ID)).thenReturn(Optional.of(ticket));
+    when(sink.update(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+    Ticket changed = service.changeStatus(ID, Ticket.Status.DONE).orElseThrow();
+
+    assertEquals(Ticket.Status.DONE, changed.getStatus());
+    verify(sink).update(ticket);
+  }
+
+  @Test
+  void changeStatusOfUnknownTicketIsEmpty() {
+    when(sink.findById(ID)).thenReturn(Optional.empty());
+
+    assertTrue(service.changeStatus(ID, Ticket.Status.DONE).isEmpty());
+  }
 }

@@ -55,4 +55,9 @@ public class DataTicketSink implements TicketSink {
     // insert returns the stored entity - with the id the database assigned
     return mapper.toDomain(repository.insert(mapper.toEntity(ticket)));
   }
+
+  @Override
+  public Ticket update(Ticket ticket) {
+    return mapper.toDomain(repository.update(mapper.toEntity(ticket)));
+  }
 }
