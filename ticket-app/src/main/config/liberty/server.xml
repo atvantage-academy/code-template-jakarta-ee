@@ -13,14 +13,15 @@
   <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
 
   <!-- Die Datenbank: H2 als Datei. Den Treiber kopiert das liberty-maven-plugin nach
-       jdbc/ (copyDependencies in der pom.xml). -->
+       jdbc/ (copyDependencies in der pom.xml). Den Pfad setzt die pom.xml (liberty.var.db.path).
+       AUTO_SERVER=TRUE lässt eine zweite JVM dieselbe Datei öffnen – die der Tests. -->
   <variable name="db.path" defaultValue="${server.output.dir}/ticketdb"/>
   <library id="h2Library">
     <fileset dir="${server.config.dir}/jdbc" includes="h2-*.jar"/>
   </library>
   <dataSource id="ticketsDataSource" jndiName="jdbc/tickets">
     <jdbcDriver libraryRef="h2Library"/>
-    <properties URL="jdbc:h2:file:${db.path}" user="sa" password=""/>
+    <properties URL="jdbc:h2:file:${db.path};AUTO_SERVER=TRUE" user="sa" password=""/>
   </dataSource>
 
   <!-- Die Anwendung unter http://localhost:9080/ -->
