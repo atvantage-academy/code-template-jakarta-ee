@@ -11,5 +11,32 @@
   <li><a href="tickets">Alle Tickets</a></li>
   <li><a href="tickets?status=OPEN">Offene Tickets</a></li>
 </ul>
+
+<h2>Neues Ticket</h2>
+<form action="create-ticket" method="post">
+  <p>
+    <label for="title">Titel</label><br>
+    <input id="title" name="title" required>
+  </p>
+  <p>
+    <label for="description">Beschreibung</label><br>
+    <textarea id="description" name="description" rows="4" cols="50"></textarea>
+  </p>
+  <p>
+    <label for="priority">Priorität</label><br>
+    <select id="priority" name="priority">
+      <option value="LOW">Niedrig</option>
+      <option value="MEDIUM" selected>Mittel</option>
+      <option value="HIGH">Hoch</option>
+    </select>
+  </p>
+  <p>
+    <label for="dueDate">Fällig am</label><br>
+    <input id="dueDate" name="dueDate" type="date">
+  </p>
+  <p>
+    <button type="submit">Anlegen</button>
+  </p>
+</form>
 </body>
 </html>
