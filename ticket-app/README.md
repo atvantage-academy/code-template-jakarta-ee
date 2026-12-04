@@ -109,6 +109,7 @@ Was unter WildFly anders ist:
 | <http://localhost:9080/> | Startseite |
 | <http://localhost:9080/tickets> | Tickets als HTML (Servlets und JSP), Filter per `?status=` |
 | <http://localhost:9080/api/tickets> | REST-API (JSON) nach `vorlagen/openapi.yaml` |
+| <http://localhost:9080/openapi/ui/> | die OpenAPI im Browser |
 
 ## Datenbank
 
