@@ -17,7 +17,8 @@ public class TicketDtoMapper {
         ticket.getStatus(),
         ticket.getPriority(),
         ticket.getDueDate(),
-        ticket.getCreatedAt()
+        ticket.getCreatedAt(),
+        ticket.getAssignee()
     );
   }
 
@@ -29,6 +30,7 @@ public class TicketDtoMapper {
     ticket.setStatus(Ticket.Status.OPEN);
     ticket.setPriority(dto.priority());
     ticket.setDueDate(dto.dueDate());
+    ticket.setAssignee(dto.assignee());
     return ticket;
   }
 }

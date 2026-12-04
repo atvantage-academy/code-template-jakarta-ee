@@ -16,6 +16,7 @@ public record TicketDto(
     Ticket.Status status,
     Ticket.Priority priority,
     LocalDate dueDate,
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+    String assignee
 ) {
 }
