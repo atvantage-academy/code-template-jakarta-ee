@@ -31,6 +31,7 @@ public class TicketEntity {
   private Ticket.Priority priority;
   private LocalDate dueDate;
   private LocalDateTime createdAt;
+  private String assignee;
 
   public UUID getId() {
     return id;
@@ -86,5 +87,13 @@ public class TicketEntity {
 
   public void setCreatedAt(LocalDateTime createdAt) {
     this.createdAt = createdAt;
+  }
+
+  public String getAssignee() {
+    return assignee;
+  }
+
+  public void setAssignee(String assignee) {
+    this.assignee = assignee;
   }
 }
