@@ -18,6 +18,7 @@
     <jakarta.servlet.jsp.jstl.version>3.0.1</jakarta.servlet.jsp.jstl.version>
     <h2.version>2.5.252</h2.version>
     <microprofile-config-api.version>3.1</microprofile-config-api.version>
+    <microprofile-health-api.version>4.0.1</microprofile-health-api.version>
     <junit.version>6.1.3</junit.version>
     <rest-assured.version>7.0.0</rest-assured.version>
     <assertj-db.version>3.0.2</assertj-db.version>
@@ -95,6 +96,12 @@
       <groupId>org.eclipse.microprofile.config</groupId>
       <artifactId>microprofile-config-api</artifactId>
       <version>${microprofile-config-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.microprofile.health</groupId>
+      <artifactId>microprofile-health-api</artifactId>
+      <version>${microprofile-health-api.version}</version>
       <scope>provided</scope>
     </dependency>
     <!-- Der JDBC-Treiber gehört in den Server, nicht ins WAR (siehe copyDependencies) -->
@@ -224,6 +231,7 @@
         <configuration>
           <systemPropertyVariables>
             <app.url>http://localhost:9080</app.url>
+            <health.url>${health.url}</health.url>
             <db.url>jdbc:h2:file:${db.path};AUTO_SERVER=TRUE</db.url>
           </systemPropertyVariables>
         </configuration>
@@ -246,6 +254,9 @@
       <activation>
         <activeByDefault>true</activeByDefault>
       </activation>
+      <properties>
+        <health.url>http://localhost:9080</health.url>
+      </properties>
       <build>
         <plugins>
           <!-- mvn liberty:dev startet den Server im Dev-Modus, mvn liberty:run im Vordergrund -->
@@ -315,6 +326,10 @@
     <!-- WildFly: mit -Pwildfly -->
     <profile>
       <id>wildfly</id>
+      <properties>
+        <!-- WildFly zeigt Health am Verwaltungsport -->
+        <health.url>http://localhost:9990</health.url>
+      </properties>
       <dependencies>
         <!-- Für den Annotationsprozessor; zur Laufzeit bringt WildFly Hibernate mit -->
         <dependency>
@@ -348,6 +363,7 @@
                 <layer>jsonb</layer>
                 <layer>jakarta-data</layer>
                 <layer>microprofile-config</layer>
+                <layer>microprofile-health</layer>
                 <layer>h2-driver</layer>
                 <layer>management</layer>
               </layers>
