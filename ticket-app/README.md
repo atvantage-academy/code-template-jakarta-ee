@@ -88,3 +88,4 @@ Die Adressen sind dieselben wie bei Liberty (Port 9080). WildFly belegt zusätzl
 | Adresse | Was |
 |---|---|
 | <http://localhost:9080/> | Startseite |
+| <http://localhost:9080/tickets> | Tickets als HTML (Servlets), Filter per `?status=` |
