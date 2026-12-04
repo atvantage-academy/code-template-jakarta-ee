@@ -117,6 +117,7 @@
               <layers>
                 <layer>web-server</layer>
                 <layer>cdi</layer>
+                <layer>bean-validation</layer>
                 <layer>management</layer>
               </layers>
               <!-- Als ROOT.war liegt die Anwendung unter / – wie contextRoot="/" bei Liberty -->
