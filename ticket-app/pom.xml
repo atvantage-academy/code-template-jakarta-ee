@@ -333,6 +333,7 @@
                 <layer>jsonb</layer>
                 <layer>jakarta-data</layer>
                 <layer>microprofile-config</layer>
+                <layer>microprofile-openapi</layer>
                 <layer>h2-driver</layer>
                 <layer>management</layer>
               </layers>
