@@ -16,6 +16,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <jakartaee-api.version>11.0.0</jakartaee-api.version>
+    <microprofile-config-api.version>3.1</microprofile-config-api.version>
     <junit.version>6.1.3</junit.version>
     <rest-assured.version>7.0.0</rest-assured.version>
 
@@ -45,6 +46,12 @@
       <groupId>jakarta.platform</groupId>
       <artifactId>jakarta.jakartaee-api</artifactId>
       <version>${jakartaee-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.microprofile.config</groupId>
+      <artifactId>microprofile-config-api</artifactId>
+      <version>${microprofile-config-api.version}</version>
       <scope>provided</scope>
     </dependency>
 
@@ -175,6 +182,7 @@
                 <layer>jaxrs</layer>
                 <layer>jsonb</layer>
                 <layer>cdi</layer>
+                <layer>microprofile-config</layer>
                 <layer>management</layer>
               </layers>
               <!-- Als ROOT.war liegt die Anwendung unter / – wie contextRoot="/" bei Liberty -->

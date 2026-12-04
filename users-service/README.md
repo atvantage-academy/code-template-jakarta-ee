@@ -58,10 +58,23 @@ mvn -Pwildfly verify
 
 Die Adressen sind dieselben wie bei Liberty (Port 9081). WildFly belegt zusätzlich Port 9991 für die Verwaltung.
 
+Was unter WildFly anders ist:
+
+- Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
+
 ## Ausprobieren
 
 Frage einen Benutzer ab:
 
 ```bash
 curl -i http://localhost:9081/api/users/alice
+```
+
+## Störungen für Fault Tolerance
+
+Der Dienst kann langsam antworten oder scheitern – gesteuert über `src/main/resources/META-INF/microprofile-config.properties` (im Dev-Modus sofort wirksam) oder als Umgebungsvariable in `src/main/config/liberty/server.env`:
+
+```properties
+USERS_DELAY_MS=2000
+USERS_FAILURE_RATE=0.5
 ```

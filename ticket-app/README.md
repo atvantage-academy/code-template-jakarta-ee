@@ -139,3 +139,5 @@ Die Integrationstests erwarten die Vorgabe `MEDIUM` – nimm die Zeile vor `mvn 
 ## Der users-service
 
 Die Ticket-App prüft zuständige Personen beim `users-service` (Port 9081, siehe `users-service/README.md`). Starte ihn in einem zweiten Terminal, bevor Du Tickets mit `assignee` anlegst. Die Integrationstests brauchen ihn nicht: Sie stellen ihn mit WireMock nach, solange Port 9081 frei ist.
+
+Fällt er aus oder antwortet zu langsam, greifen Timeout, Retry, Circuit Breaker und Fallback (`RestUserDirectory`). Zum Ausprobieren lässt sich der `users-service` stören – siehe dort.
