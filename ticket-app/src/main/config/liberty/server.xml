@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Ticket-App">
+
+  <!-- Nur die Features, die die Anwendung braucht – jedes Modul ergänzt seins -->
+  <featureManager>
+    <feature>servlet-6.1</feature>
+  </featureManager>
+
+  <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
+
+  <!-- Die Anwendung unter http://localhost:9080/ -->
+  <webApplication location="ticket-app.war" contextRoot="/"/>
+
+</server>
