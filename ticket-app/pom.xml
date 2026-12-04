@@ -14,6 +14,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <jakartaee-api.version>11.0.0</jakartaee-api.version>
+    <h2.version>2.5.252</h2.version>
 
     <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
     <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
@@ -30,6 +31,13 @@
       <groupId>jakarta.platform</groupId>
       <artifactId>jakarta.jakartaee-api</artifactId>
       <version>${jakartaee-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <!-- Der JDBC-Treiber gehört in den Server, nicht ins WAR (siehe copyDependencies) -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>${h2.version}</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>
@@ -77,6 +85,14 @@
               <configDirectory>src/main/config/liberty</configDirectory>
               <!-- liberty:package baut ein ausführbares JAR: Server, Konfiguration, Anwendung -->
               <include>runnable</include>
+              <!-- Kopiert den H2-Treiber in den Server, nach ${server.config.dir}/jdbc -->
+              <copyDependencies>
+                <location>jdbc</location>
+                <dependency>
+                  <groupId>com.h2database</groupId>
+                  <artifactId>h2</artifactId>
+                </dependency>
+              </copyDependencies>
             </configuration>
             <executions>
               <!-- mvn package: zusätzlich target/ticket-app.jar – Server samt Anwendung, mit
@@ -118,6 +134,8 @@
                 <layer>web-server</layer>
                 <layer>cdi</layer>
                 <layer>bean-validation</layer>
+                <layer>jpa</layer>
+                <layer>h2-driver</layer>
                 <layer>management</layer>
               </layers>
               <!-- Als ROOT.war liegt die Anwendung unter / – wie contextRoot="/" bei Liberty -->
@@ -127,6 +145,8 @@
               <java-opts>
                 <!-- Derselbe Port wie bei Liberty -->
                 <java-opt>-Djboss.http.port=9080</java-opt>
+                <!-- Die Datenbank-Datei (tickets-ds.xml) -->
+                <java-opt>-Ddb.path=${project.build.directory}/ticketdb</java-opt>
               </java-opts>
             </configuration>
             <executions>
@@ -146,6 +166,19 @@
                 </configuration>
               </execution>
             </executions>
+          </plugin>
+          <!-- Was unter src/main/config/wildfly liegt, kommt nach WEB-INF/ -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-war-plugin</artifactId>
+            <configuration>
+              <webResources>
+                <resource>
+                  <directory>src/main/config/wildfly</directory>
+                  <targetPath>WEB-INF</targetPath>
+                </resource>
+              </webResources>
+            </configuration>
           </plugin>
         </plugins>
       </build>
