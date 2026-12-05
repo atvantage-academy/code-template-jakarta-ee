@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>de.schulung.jakartaee</groupId>
+  <artifactId>ticket-app</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>war</packaging>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <jakartaee-api.version>11.0.0</jakartaee-api.version>
+
+    <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
+    <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
+    <!-- Die Version von Open Liberty, die das liberty-maven-plugin herunterlädt -->
+    <liberty.runtime.version>26.0.0.11</liberty.runtime.version>
+    <wildfly-maven-plugin.version>6.2.1.Final</wildfly-maven-plugin.version>
+    <!-- Die Version von WildFly, die das wildfly-maven-plugin zusammenstellt -->
+    <wildfly.version>42.0.1.Final</wildfly.version>
+  </properties>
+
+  <dependencies>
+    <!-- Die APIs von Jakarta EE 11; die Implementierung bringt Open Liberty mit -->
+    <dependency>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-api</artifactId>
+      <version>${jakartaee-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>ticket-app</finalName>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-war-plugin</artifactId>
+          <version>${maven-war-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>io.openliberty.tools</groupId>
+          <artifactId>liberty-maven-plugin</artifactId>
+          <version>${liberty-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.wildfly.plugins</groupId>
+          <artifactId>wildfly-maven-plugin</artifactId>
+          <version>${wildfly-maven-plugin.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- Open Liberty: der Standard, ohne -P -->
+    <profile>
+      <id>liberty</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <build>
+        <plugins>
+          <!-- mvn liberty:dev startet den Server im Dev-Modus, mvn liberty:run im Vordergrund -->
+          <plugin>
+            <groupId>io.openliberty.tools</groupId>
+            <artifactId>liberty-maven-plugin</artifactId>
+            <configuration>
+              <!-- Die server.xml und was dazugehört -->
+              <configDirectory>src/main/config/liberty</configDirectory>
+              <!-- liberty:package baut ein ausführbares JAR: Server, Konfiguration, Anwendung -->
+              <include>runnable</include>
+            </configuration>
+            <executions>
+              <!-- mvn package: zusätzlich target/ticket-app.jar – Server samt Anwendung, mit
+                   java -jar target/ticket-app.jar zu starten -->
+              <execution>
+                <id>runnable-jar</id>
+                <phase>package</phase>
+                <goals>
+                  <goal>create</goal>
+                  <goal>install-feature</goal>
+                  <goal>deploy</goal>
+                  <goal>package</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <!-- WildFly: mit -Pwildfly -->
+    <profile>
+      <id>wildfly</id>
+      <build>
+        <plugins>
+          <!-- mvn -Pwildfly wildfly:dev startet den Server im Dev-Modus,
+               mvn -Pwildfly package wildfly:run im Vordergrund -->
+          <plugin>
+            <groupId>org.wildfly.plugins</groupId>
+            <artifactId>wildfly-maven-plugin</artifactId>
+            <configuration>
+              <feature-packs>
+                <feature-pack>
+                  <location>org.wildfly:wildfly-galleon-pack:${wildfly.version}</location>
+                </feature-pack>
+              </feature-packs>
+              <!-- Nur die Layer, die die Anwendung braucht – das Gegenstück zu den Features der
+                   server.xml; über management steuert Maven den Server -->
+              <layers>
+                <layer>web-server</layer>
+                <layer>management</layer>
+              </layers>
+              <!-- Als ROOT.war liegt die Anwendung unter / – wie contextRoot="/" bei Liberty -->
+              <name>ROOT.war</name>
+              <!-- Hier liegt der zusammengestellte Server; start, run und shutdown nutzen ihn -->
+              <jboss-home>${project.build.directory}/server</jboss-home>
+              <java-opts>
+                <!-- Derselbe Port wie bei Liberty -->
+                <java-opt>-Djboss.http.port=9080</java-opt>
+              </java-opts>
+            </configuration>
+            <executions>
+              <!-- mvn -Pwildfly package: den Server aus den Layern zusammenstellen, samt Anwendung,
+                   und als ausführbares JAR verpacken -->
+              <execution>
+                <id>provision-server</id>
+                <phase>package</phase>
+                <goals>
+                  <goal>package</goal>
+                </goals>
+                <configuration>
+                  <!-- Zusätzlich target/ticket-app.jar – Server samt Anwendung, mit
+                       java -jar target/ticket-app.jar -Djboss.http.port=9080 zu starten -->
+                  <bootable-jar>true</bootable-jar>
+                  <bootable-jar-name>${project.build.finalName}.jar</bootable-jar-name>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>
