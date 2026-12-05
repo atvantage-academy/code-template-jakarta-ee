@@ -1,5 +1,10 @@
 package de.schulung.tickets;
 
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -19,10 +24,16 @@ public class Ticket {
   }
 
   private UUID id;
+  @NotBlank
+  @Size(min = 3, max = 100)
   private String title;
+  @Size(max = 1000)
   private String description;
+  @NotNull
   private Status status;
+  @NotNull
   private Priority priority;
+  @FutureOrPresent
   private LocalDate dueDate;
   private LocalDateTime createdAt;
 

@@ -1,36 +1,39 @@
 package de.schulung.tickets;
 
 import jakarta.inject.Inject;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Set;
 
 /**
  * POST /create-ticket - creates a ticket from the form fields and redirects to the list
  * (Post/Redirect/Get), so that reloading the page does not submit the form again.
+ * An invalid ticket is shown again in the form, together with the error messages.
  */
 @WebServlet("/create-ticket")
 public class CreateTicketServlet extends HttpServlet {
 
   @Inject
   TicketService ticketService;
+  @Inject
+  Validator validator;
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+  protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     request.setCharacterEncoding("UTF-8");
-    String title = request.getParameter("title");
-    if (title == null || title.isBlank()) {
-      response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Title is required");
-      return;
-    }
 
     Ticket ticket = new Ticket();
-    ticket.setTitle(title.strip());
+    ticket.setTitle(request.getParameter("title"));
     ticket.setDescription(request.getParameter("description"));
     ticket.setStatus(Ticket.Status.OPEN);
 
@@ -52,6 +55,20 @@ public class CreateTicketServlet extends HttpServlet {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid due date: " + dueDate);
         return;
       }
+    }
+
+    Set<ConstraintViolation<Ticket>> violations = validator.validate(ticket);
+    if (!violations.isEmpty()) {
+      List<String> errors = violations.stream()
+          .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
+          .sorted()
+          .toList();
+      response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+      request.setAttribute("errors", errors);
+      request.setAttribute("form", ticket);
+      request.setAttribute("tickets", ticketService.findAll().toList());
+      request.getRequestDispatcher("/WEB-INF/views/tickets.jsp").forward(request, response);
+      return;
     }
 
     ticketService.create(ticket);
