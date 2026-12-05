@@ -1,12 +1,14 @@
 package de.schulung.tickets.domain;
 
+import de.schulung.tickets.domain.validation.MaximumFuture;
+import de.schulung.tickets.domain.validation.TicketTitle;
 import jakarta.validation.constraints.FutureOrPresent;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 /**
@@ -27,8 +29,7 @@ public class Ticket {
   }
 
   private UUID id;
-  @NotBlank
-  @Size(min = 3, max = 100)
+  @TicketTitle
   private String title;
   @Size(max = 1000)
   private String description;
@@ -37,6 +38,7 @@ public class Ticket {
   @NotNull
   private Priority priority;
   @FutureOrPresent
+  @MaximumFuture(value = 1, unit = ChronoUnit.YEARS)
   private LocalDate dueDate;
   private LocalDateTime createdAt;
 
