@@ -30,9 +30,13 @@
     <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
     <!-- Die Version von Open Liberty, die das liberty-maven-plugin herunterlädt -->
     <liberty.runtime.version>26.0.0.11</liberty.runtime.version>
+    <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
     <wildfly-maven-plugin.version>6.2.1.Final</wildfly-maven-plugin.version>
     <!-- Die Version von WildFly, die das wildfly-maven-plugin zusammenstellt -->
     <wildfly.version>42.0.1.Final</wildfly.version>
+    <!-- Die Version von Hibernate in WildFly: Ihr Annotationsprozessor erzeugt das
+         Repository von Jakarta Data -->
+    <hibernate.version>7.4.13.Final</hibernate.version>
 
     <!-- Die H2-Datenbank liegt unter target/ – Liberty (Variable db.path in der server.xml)
          und die Tests (db.url) öffnen dieselbe Datei. Ein absoluter Pfad, weil Server und
@@ -141,6 +145,11 @@
           <groupId>io.openliberty.tools</groupId>
           <artifactId>liberty-maven-plugin</artifactId>
           <version>${liberty-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven-compiler-plugin.version}</version>
         </plugin>
         <plugin>
           <groupId>org.wildfly.plugins</groupId>
@@ -267,12 +276,31 @@
               </execution>
             </executions>
           </plugin>
+          <!-- Jakarta Data: Das Repository für WildFly übersetzt Liberty nicht -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+              <excludes>
+                <exclude>**/WildFlyTicketRepository.java</exclude>
+              </excludes>
+            </configuration>
+          </plugin>
         </plugins>
       </build>
     </profile>
     <!-- WildFly: mit -Pwildfly -->
     <profile>
       <id>wildfly</id>
+      <dependencies>
+        <!-- Für den Annotationsprozessor; zur Laufzeit bringt WildFly Hibernate mit -->
+        <dependency>
+          <groupId>org.hibernate.orm</groupId>
+          <artifactId>hibernate-core</artifactId>
+          <version>${hibernate.version}</version>
+          <scope>provided</scope>
+        </dependency>
+      </dependencies>
       <build>
         <plugins>
           <!-- mvn -Pwildfly wildfly:dev startet den Server im Dev-Modus,
@@ -295,6 +323,7 @@
                 <layer>jpa</layer>
                 <layer>jaxrs</layer>
                 <layer>jsonb</layer>
+                <layer>jakarta-data</layer>
                 <layer>h2-driver</layer>
                 <layer>management</layer>
               </layers>
@@ -353,6 +382,24 @@
                   <targetPath>WEB-INF</targetPath>
                 </resource>
               </webResources>
+            </configuration>
+          </plugin>
+          <!-- Jakarta Data: Hibernate erzeugt das Repository beim Übersetzen – aus
+               WildFlyTicketRepository; TicketRepository übersetzt javac nur mit, weil es ein Obertyp ist -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+              <annotationProcessorPaths>
+                <path>
+                  <groupId>org.hibernate.orm</groupId>
+                  <artifactId>hibernate-processor</artifactId>
+                  <version>${hibernate.version}</version>
+                </path>
+              </annotationProcessorPaths>
+              <excludes>
+                <exclude>**/persistence/TicketRepository.java</exclude>
+              </excludes>
             </configuration>
           </plugin>
         </plugins>

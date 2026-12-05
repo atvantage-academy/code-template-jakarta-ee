@@ -99,6 +99,7 @@ Was unter WildFly anders ist:
 
 - Die Datenquelle steht in `src/main/config/wildfly/tickets-ds.xml` statt in der `server.xml`.
 - CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
+- Jakarta Data: Das Profil übersetzt `WildFlyTicketRepository` als Repository – ohne `dataStore` und mit `@Find` statt Query by Method Name. Die Implementierung erzeugt Hibernate beim Übersetzen.
 
 ## Adressen
 
