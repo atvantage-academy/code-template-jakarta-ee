@@ -75,7 +75,7 @@
     title.textContent = ticket.title;
     const meta = document.createElement("div");
     meta.className = "card__meta";
-    meta.append(badge("#" + ticket.id));
+    meta.append(badge("#" + shortId(ticket.id)));
     if (ticket.priority) meta.append(badge(PRIORITY_LABELS[ticket.priority] || ticket.priority));
     if (ticket.dueDate) {
       meta.append(badge("fällig " + formatDate(ticket.dueDate), isOverdue(ticket) ? "badge--overdue" : ""));
@@ -84,6 +84,11 @@
     el.addEventListener("click", () => openDetail(ticket.id));
     el.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", String(ticket.id)));
     return el;
+  }
+
+  // Die ID ist eine UUID – zum Anzeigen genügen ihre ersten acht Zeichen.
+  function shortId(id) {
+    return String(id).slice(0, 8);
   }
 
   function badge(text, extra) {
@@ -156,7 +161,7 @@
     try {
       const { data } = await request("GET", "/tickets/" + id);
       state.current = data;
-      $("#drawer-id").textContent = "#" + data.id + " · angelegt " + formatDate(data.createdAt);
+      $("#drawer-id").textContent = "#" + shortId(data.id) + " · angelegt " + formatDate(data.createdAt);
       $("#drawer-title").textContent = data.title;
       const meta = $("#drawer-meta");
       meta.replaceChildren(badge(STATUS_LABELS[data.status] || data.status));
@@ -196,10 +201,10 @@
   async function deleteCurrent() {
     if (!state.current) return;
     const id = state.current.id;
-    if (!confirm("Ticket #" + id + " wirklich löschen?")) return;
+    if (!confirm("Ticket #" + shortId(id) + " wirklich löschen?")) return;
     try {
       await request("DELETE", "/tickets/" + id);
-      toast("Ticket #" + id + " gelöscht.");
+      toast("Ticket #" + shortId(id) + " gelöscht.");
       closeDetail();
       await load();
     } catch (e) {
@@ -242,7 +247,7 @@
       const { data, response } = await request("POST", "/tickets", body);
       $("#create-dialog").close();
       form.reset();
-      toast("Ticket #" + (data && data.id) + " angelegt" + (response.headers.get("Location") ? " – Location: " + response.headers.get("Location") : "."));
+      toast("Ticket #" + (data && shortId(data.id)) + " angelegt" + (response.headers.get("Location") ? " – Location: " + response.headers.get("Location") : "."));
       await load();
     } catch (e) {
       if (e.status === 400) showViolations(e.data);
@@ -278,7 +283,7 @@
       column.addEventListener("drop", (e) => {
         e.preventDefault();
         column.classList.remove("is-drop-target");
-        const id = Number(e.dataTransfer.getData("text/plain"));
+        const id = e.dataTransfer.getData("text/plain");
         const ticket = state.tickets.find((t) => t.id === id);
         if (ticket && ticket.status !== column.dataset.column) changeStatus(id, column.dataset.column);
       });

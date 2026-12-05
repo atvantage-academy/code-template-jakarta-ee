@@ -68,8 +68,8 @@ paths:
         in: path
         required: true
         schema:
-          type: integer
-          format: int64
+          type: string
+          format: uuid
     get:
       tags: [tickets]
       operationId: findTicketById
@@ -126,10 +126,10 @@ components:
       required: [id, title, status, priority, createdAt]
       properties:
         id:
-          type: integer
-          format: int64
+          type: string
+          format: uuid
           readOnly: true
-          example: 42
+          example: 3f2a9c4e-8b1d-4e6f-9a7c-2d5e8f1b0c3a
         title:
           type: string
           example: Login schlägt mit Umlauten im Passwort fehl
