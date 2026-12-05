@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Die Datenbank unter WildFly: das Gegenstück zum Element dataSource in der server.xml von
+     Liberty. Das Profil wildfly legt die Datei nach WEB-INF/, WildFly richtet die Datenquelle
+     beim Deployment ein. Den Treiber bringt der Layer h2-driver mit, den Pfad setzt die pom.xml
+     (-Ddb.path). AUTO_SERVER=TRUE lässt eine zweite JVM dieselbe Datei öffnen – die der Tests. -->
+<datasources xmlns="urn:jboss:domain:datasources:7.0">
+  <datasource jndi-name="java:/jdbc/tickets" pool-name="tickets">
+    <connection-url>jdbc:h2:file:${db.path};AUTO_SERVER=TRUE</connection-url>
+    <driver>h2</driver>
+    <security>
+      <user-name>sa</user-name>
+      <password></password>
+    </security>
+  </datasource>
+</datasources>
