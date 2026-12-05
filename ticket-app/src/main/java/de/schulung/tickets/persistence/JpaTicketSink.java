@@ -62,4 +62,15 @@ public class JpaTicketSink implements TicketSink {
     // The database assigns the id - hand it back to the domain.
     return mapper.toDomain(entity);
   }
+
+  @Override
+  @Transactional
+  public boolean deleteById(UUID id) {
+    TicketEntity entity = entityManager.find(TicketEntity.class, id);
+    if (entity == null) {
+      return false;
+    }
+    entityManager.remove(entity);
+    return true;
+  }
 }
