@@ -5,6 +5,7 @@ import io.restassured.http.ContentType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
@@ -20,20 +21,20 @@ class TicketsResourceIT {
     RestAssured.baseURI = System.getProperty("app.url", "http://localhost:9080");
   }
 
-  // Creates a ticket over the form (the API cannot create yet) and returns its id.
+  // Creates a ticket over the API and returns its id.
   private static String createTicket(String title) {
-    given()
-        .formParam("title", title)
-        .when()
-        .post("/create-ticket");
     return given()
-        .accept(ContentType.JSON)
+        .contentType(ContentType.JSON)
+        .body("""
+            { "title": "%s" }
+            """.formatted(title))
         .when()
-        .get("/api/tickets")
+        .post("/api/tickets")
         .then()
+        .statusCode(201)
         .extract()
         .jsonPath()
-        .getString("find { it.title == '" + title + "' }.id");
+        .getString("id");
   }
 
   @Test
@@ -97,6 +98,69 @@ class TicketsResourceIT {
         .get("/api/tickets/" + UUID.randomUUID())
         .then()
         .statusCode(404);
+  }
+
+  @Test
+  void createReturnsLocationAndTicket() {
+    String title = "Test " + UUID.randomUUID();
+
+    String location = given()
+        .contentType(ContentType.JSON)
+        .accept(ContentType.JSON)
+        .body("""
+            {
+              "title": "%s",
+              "priority": "HIGH",
+              "dueDate": "%s"
+            }
+            """.formatted(title, LocalDate.now().plusDays(7)))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(201)
+        .body("title", equalTo(title))
+        .body("status", equalTo("OPEN"))
+        .body("priority", equalTo("HIGH"))
+        .extract()
+        .header("Location");
+
+    given()
+        .accept(ContentType.JSON)
+        .when()
+        .get(location)
+        .then()
+        .statusCode(200)
+        .body("title", equalTo(title));
+  }
+
+  @Test
+  void createWithoutPriorityUsesMedium() {
+    given()
+        .contentType(ContentType.JSON)
+        .body("""
+            { "title": "Test %s" }
+            """.formatted(UUID.randomUUID()))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(201)
+        .body("priority", equalTo("MEDIUM"));
+  }
+
+  @Test
+  void invalidTicketIsBadRequestWithViolations() {
+    given()
+        .contentType(ContentType.JSON)
+        .body("""
+            { "title": "ab", "dueDate": "%s" }
+            """.formatted(LocalDate.now().plusYears(2)))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(400)
+        .contentType("application/problem+json")
+        .body("violations.field", hasItem("title"))
+        .body("violations.field", hasItem("dueDate"));
   }
 
   @Test
