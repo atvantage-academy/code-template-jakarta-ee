@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Ein zweiter, bewusst kleiner Dienst: Er kennt die Benutzer, denen Tickets zugewiesen
+       werden dürfen. Die Ticket-App ruft ihn mit MicroProfile REST Client auf. -->
+  <groupId>de.schulung.jakartaee</groupId>
+  <artifactId>users-service</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>war</packaging>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <jakartaee-api.version>11.0.0</jakartaee-api.version>
+    <microprofile-config-api.version>3.1</microprofile-config-api.version>
+    <junit.version>6.1.3</junit.version>
+    <rest-assured.version>7.0.0</rest-assured.version>
+
+    <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
+    <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
+    <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
+    <liberty.runtime.version>26.0.0.11</liberty.runtime.version>
+    <wildfly-maven-plugin.version>6.2.1.Final</wildfly-maven-plugin.version>
+    <!-- Die Version von WildFly, die das wildfly-maven-plugin zusammenstellt -->
+    <wildfly.version>42.0.1.Final</wildfly.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-api</artifactId>
+      <version>${jakartaee-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.microprofile.config</groupId>
+      <artifactId>microprofile-config-api</artifactId>
+      <version>${microprofile-config-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>rest-assured</artifactId>
+      <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>json-path</artifactId>
+      <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>users-service</finalName>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-war-plugin</artifactId>
+          <version>${maven-war-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>io.openliberty.tools</groupId>
+          <artifactId>liberty-maven-plugin</artifactId>
+          <version>${liberty-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.wildfly.plugins</groupId>
+          <artifactId>wildfly-maven-plugin</artifactId>
+          <version>${wildfly-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-failsafe-plugin</artifactId>
+          <version>${maven-failsafe-plugin.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <app.url>http://localhost:9081</app.url>
+          </systemPropertyVariables>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- Open Liberty: der Standard, ohne -P -->
+    <profile>
+      <id>liberty</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>io.openliberty.tools</groupId>
+            <artifactId>liberty-maven-plugin</artifactId>
+            <configuration>
+              <!-- Die server.xml und was dazugehört -->
+              <configDirectory>src/main/config/liberty</configDirectory>
+            </configuration>
+            <executions>
+              <execution>
+                <id>start-server</id>
+                <phase>pre-integration-test</phase>
+                <goals>
+                  <goal>create</goal>
+                  <goal>install-feature</goal>
+                  <goal>deploy</goal>
+                  <goal>start</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>stop-server</id>
+                <phase>post-integration-test</phase>
+                <goals>
+                  <goal>stop</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <!-- WildFly: mit -Pwildfly -->
+    <profile>
+      <id>wildfly</id>
+      <build>
+        <plugins>
+          <!-- mvn -Pwildfly wildfly:dev startet den Server im Dev-Modus,
+               mvn -Pwildfly package wildfly:run im Vordergrund -->
+          <plugin>
+            <groupId>org.wildfly.plugins</groupId>
+            <artifactId>wildfly-maven-plugin</artifactId>
+            <configuration>
+              <feature-packs>
+                <feature-pack>
+                  <location>org.wildfly:wildfly-galleon-pack:${wildfly.version}</location>
+                </feature-pack>
+              </feature-packs>
+              <!-- Nur die Layer, die die Anwendung braucht – das Gegenstück zu den Features der
+                   server.xml; über management steuert Maven den Server -->
+              <layers>
+                <layer>jaxrs</layer>
+                <layer>jsonb</layer>
+                <layer>cdi</layer>
+                <layer>microprofile-config</layer>
+                <layer>management</layer>
+              </layers>
+              <!-- Als ROOT.war liegt die Anwendung unter / – wie contextRoot="/" bei Liberty -->
+              <name>ROOT.war</name>
+              <!-- Hier liegt der zusammengestellte Server; start, run und shutdown nutzen ihn -->
+              <jboss-home>${project.build.directory}/server</jboss-home>
+              <!-- Der Verwaltungsport, über den Maven den Server steuert -->
+              <port>9991</port>
+              <java-opts>
+                <!-- Derselbe Port wie bei Liberty; HTTPS und Verwaltung neben denen der Ticket-App -->
+                <java-opt>-Djboss.http.port=9081</java-opt>
+                <java-opt>-Djboss.https.port=8444</java-opt>
+                <java-opt>-Djboss.management.http.port=9991</java-opt>
+              </java-opts>
+            </configuration>
+            <executions>
+              <!-- mvn -Pwildfly package: den Server aus den Layern zusammenstellen, samt Anwendung -->
+              <execution>
+                <id>provision-server</id>
+                <phase>package</phase>
+                <goals>
+                  <goal>package</goal>
+                </goals>
+              </execution>
+              <!-- mvn -Pwildfly verify: Server vor den Integrationstests starten, danach stoppen -->
+              <execution>
+                <id>start-server</id>
+                <phase>pre-integration-test</phase>
+                <goals>
+                  <goal>start</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>stop-server</id>
+                <phase>post-integration-test</phase>
+                <goals>
+                  <goal>shutdown</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>
