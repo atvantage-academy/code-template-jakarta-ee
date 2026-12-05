@@ -1,12 +1,12 @@
 package de.schulung.tickets;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,7 +21,7 @@ public class ReadTicketsServlet extends HttpServlet {
   private final TicketStore store = TicketStore.getInstance();
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+  protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     String idParameter = request.getParameter("id");
     String statusParameter = request.getParameter("status");
 
@@ -53,18 +53,8 @@ public class ReadTicketsServlet extends HttpServlet {
       tickets = store.findAll().toList();
     }
 
-    response.setContentType("text/html");
-    response.setCharacterEncoding("UTF-8");
-    PrintWriter out = response.getWriter();
-    out.println("<!doctype html>");
-    out.println("<html lang=\"de\"><head><meta charset=\"utf-8\"><title>Tickets</title></head><body>");
-    out.println("<h1>Tickets</h1>");
-    out.println("<ul>");
-    for (Ticket ticket : tickets) {
-      out.println("<li>#" + ticket.getId() + " " + ticket.getTitle()
-          + " (" + ticket.getStatus() + ", " + ticket.getPriority() + ")</li>");
-    }
-    out.println("</ul>");
-    out.println("</body></html>");
+    // The servlet decides what to show, the JSP how to show it (Model 2).
+    request.setAttribute("tickets", tickets);
+    request.getRequestDispatcher("/WEB-INF/views/tickets.jsp").forward(request, response);
   }
 }
