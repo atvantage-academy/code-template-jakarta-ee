@@ -17,6 +17,7 @@
     <h2.version>2.5.252</h2.version>
     <junit.version>6.1.3</junit.version>
     <rest-assured.version>7.0.0</rest-assured.version>
+    <assertj-db.version>3.0.2</assertj-db.version>
 
     <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
     <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
@@ -27,6 +28,12 @@
     <wildfly-maven-plugin.version>6.2.1.Final</wildfly-maven-plugin.version>
     <!-- Die Version von WildFly, die das wildfly-maven-plugin zusammenstellt -->
     <wildfly.version>42.0.1.Final</wildfly.version>
+
+    <!-- Die H2-Datenbank liegt unter target/ – Liberty (Variable db.path in der server.xml)
+         und die Tests (db.url) öffnen dieselbe Datei. Ein absoluter Pfad, weil Server und
+         Tests in verschiedenen Arbeitsverzeichnissen laufen. -->
+    <db.path>${project.build.directory}/ticketdb</db.path>
+    <liberty.var.db.path>${db.path}</liberty.var.db.path>
   </properties>
 
   <dependencyManagement>
@@ -67,6 +74,12 @@
       <groupId>io.rest-assured</groupId>
       <artifactId>rest-assured</artifactId>
       <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-db</artifactId>
+      <version>${assertj-db.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -110,6 +123,7 @@
         <configuration>
           <systemPropertyVariables>
             <app.url>http://localhost:9080</app.url>
+            <db.url>jdbc:h2:file:${db.path};AUTO_SERVER=TRUE</db.url>
           </systemPropertyVariables>
         </configuration>
         <executions>
@@ -220,8 +234,8 @@
               <java-opts>
                 <!-- Derselbe Port wie bei Liberty -->
                 <java-opt>-Djboss.http.port=9080</java-opt>
-                <!-- Die Datenbank-Datei (tickets-ds.xml) -->
-                <java-opt>-Ddb.path=${project.build.directory}/ticketdb</java-opt>
+                <!-- Die Datenbank-Datei (tickets-ds.xml), dieselbe wie für die Tests -->
+                <java-opt>-Ddb.path=${db.path}</java-opt>
               </java-opts>
             </configuration>
             <executions>
