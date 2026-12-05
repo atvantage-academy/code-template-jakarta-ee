@@ -98,6 +98,7 @@ Die Adressen sind dieselben wie bei Liberty (Port 9080). WildFly belegt zusätzl
 Was unter WildFly anders ist:
 
 - Die Datenquelle steht in `src/main/config/wildfly/tickets-ds.xml` statt in der `server.xml`.
+- CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
 
 ## Adressen
 
@@ -105,9 +106,20 @@ Was unter WildFly anders ist:
 |---|---|
 | <http://localhost:9080/> | Startseite |
 | <http://localhost:9080/tickets> | Tickets als HTML (Servlets und JSP), Filter per `?status=` |
+| <http://localhost:9080/api/tickets> | REST-API (JSON) nach `vorlagen/openapi.yaml` |
 
 ## Datenbank
 
 Die Daten liegen in einer H2-Datenbank als Datei unter `target/ticketdb`. Dev-Modus und `mvn verify` öffnen dieselbe Datei (`AUTO_SERVER=TRUE`), die Tests prüfen sie mit AssertJ-DB. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
 
 Ändert sich das Datenmodell (ein neues Feld), braucht es eine frische Datenbank: Die `persistence.xml` legt nur fehlende Tabellen an, keine fehlenden Spalten.
+
+## Frontend
+
+Unter `vorlagen/frontend/` liegt ein statisches Frontend für die REST-API. Starte es aus dem Wurzelordner des Repos mit dem Webserver des JDK:
+
+```bash
+jwebserver -d "$(pwd)/vorlagen/frontend" -p 8000
+```
+
+Es läuft unter <http://localhost:8000>; die `server.xml` erlaubt diesen Ursprung per CORS.
