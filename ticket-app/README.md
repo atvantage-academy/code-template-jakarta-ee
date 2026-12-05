@@ -15,7 +15,7 @@ Alle Befehle laufen im Ordner `ticket-app/`.
 
 ## Bauen
 
-Baue das WAR (`target/ticket-app.war`):
+Baue das WAR (`target/ticket-app.war`) und führe die Unit-Tests aus:
 
 ```bash
 mvn package
