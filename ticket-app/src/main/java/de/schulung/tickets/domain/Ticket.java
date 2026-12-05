@@ -41,6 +41,9 @@ public class Ticket {
   @MaximumFuture(value = 1, unit = ChronoUnit.YEARS)
   private LocalDate dueDate;
   private LocalDateTime createdAt;
+  // The login of the person the ticket is assigned to - optional, checked against the user directory.
+  @Size(max = 50)
+  private String assignee;
 
   public UUID getId() {
     return id;
@@ -102,6 +105,15 @@ public class Ticket {
 
   public Ticket setCreatedAt(LocalDateTime createdAt) {
     this.createdAt = createdAt;
+    return this;
+  }
+
+  public String getAssignee() {
+    return assignee;
+  }
+
+  public Ticket setAssignee(String assignee) {
+    this.assignee = assignee;
     return this;
   }
 }

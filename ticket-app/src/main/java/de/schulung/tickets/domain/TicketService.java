@@ -21,14 +21,17 @@ import java.util.stream.Stream;
 public class TicketService {
 
   private final TicketSink sink;
+  private final UserDirectory userDirectory;
   private final Ticket.Priority defaultPriority;
 
   // The default priority comes from the configuration (MicroProfile Config), not from code.
   @Inject
   public TicketService(TicketSink sink,
+                       UserDirectory userDirectory,
                        @ConfigProperty(name = "tickets.default-priority", defaultValue = "MEDIUM")
                        Ticket.Priority defaultPriority) {
     this.sink = sink;
+    this.userDirectory = userDirectory;
     this.defaultPriority = defaultPriority;
   }
 
@@ -36,7 +39,7 @@ public class TicketService {
   // and that needs a constructor without parameters. The proxy is also where interceptors
   // like @LogPerformance come in.
   protected TicketService() {
-    this(null, null);
+    this(null, null, null);
   }
 
   public Stream<Ticket> findAll() {
@@ -58,6 +61,9 @@ public class TicketService {
   // The container validates the parameter before the method runs (method validation):
   // an invalid ticket leads to a ConstraintViolationException.
   public Ticket create(@Valid @NotNull Ticket ticket) {
+    if (ticket.getAssignee() != null && !userDirectory.exists(ticket.getAssignee())) {
+      throw new UnknownAssigneeException(ticket.getAssignee());
+    }
     ticket.setCreatedAt(LocalDateTime.now());
     if (ticket.getPriority() == null) {
       ticket.setPriority(defaultPriority);
