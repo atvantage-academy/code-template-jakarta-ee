@@ -1,12 +1,5 @@
 package de.schulung.tickets.domain;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,8 +9,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Entity
-@Table(name = "TICKET")
+/**
+ * The domain model of a ticket: the business rules (Bean Validation), no technology.
+ */
 public class Ticket {
 
   public enum Status {
@@ -32,8 +26,6 @@ public class Ticket {
     HIGH
   }
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
   private UUID id;
   @NotBlank
   @Size(min = 3, max = 100)
@@ -41,10 +33,8 @@ public class Ticket {
   @Size(max = 1000)
   private String description;
   @NotNull
-  @Enumerated(EnumType.STRING)
   private Status status;
   @NotNull
-  @Enumerated(EnumType.STRING)
   private Priority priority;
   @FutureOrPresent
   private LocalDate dueDate;

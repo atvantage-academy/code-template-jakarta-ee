@@ -23,6 +23,8 @@ public class ReadTicketsServlet extends HttpServlet {
 
   @Inject
   TicketService ticketService;
+  @Inject
+  TicketWebDtoMapper mapper;
 
   @Override
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -58,7 +60,7 @@ public class ReadTicketsServlet extends HttpServlet {
     }
 
     // The servlet decides what to show, the JSP how to show it (Model 2).
-    request.setAttribute("tickets", tickets);
+    request.setAttribute("tickets", tickets.stream().map(mapper::toDto).toList());
     request.getRequestDispatcher("/WEB-INF/views/tickets.jsp").forward(request, response);
   }
 }
