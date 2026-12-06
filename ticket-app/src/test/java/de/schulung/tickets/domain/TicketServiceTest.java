@@ -36,7 +36,7 @@ class TicketServiceTest {
 
   @BeforeEach
   void setUp() {
-    service = new TicketService(sink);
+    service = new TicketService(sink, Ticket.Priority.LOW);
   }
 
   @Test
@@ -50,6 +50,24 @@ class TicketServiceTest {
     assertNotNull(created.getCreatedAt());
     assertTrue(!created.getCreatedAt().isBefore(before));
     verify(sink).save(ticket);
+  }
+
+  @Test
+  void createWithoutPriorityUsesTheConfiguredDefault() {
+    when(sink.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+    Ticket created = service.create(new Ticket());
+
+    assertEquals(Ticket.Priority.LOW, created.getPriority());
+  }
+
+  @Test
+  void createKeepsAGivenPriority() {
+    Ticket ticket = new Ticket();
+    ticket.setPriority(Ticket.Priority.HIGH);
+    when(sink.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+    assertEquals(Ticket.Priority.HIGH, service.create(ticket).getPriority());
   }
 
   @Test
