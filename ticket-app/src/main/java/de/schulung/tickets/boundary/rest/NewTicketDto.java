@@ -21,6 +21,8 @@ public record NewTicketDto(
     Ticket.Priority priority,
     @FutureOrPresent
     @MaximumFuture(value = 1, unit = ChronoUnit.YEARS)
-    LocalDate dueDate
+    LocalDate dueDate,
+    @Size(max = 50)
+    String assignee
 ) {
 }
