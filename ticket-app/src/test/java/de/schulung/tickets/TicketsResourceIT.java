@@ -164,6 +164,42 @@ class TicketsResourceIT {
   }
 
   @Test
+  void statusCanBeChanged() {
+    String id = createTicket("Test " + UUID.randomUUID());
+
+    given()
+        .contentType(ContentType.JSON)
+        .body("""
+            { "status": "IN_PROGRESS" }
+            """)
+        .when()
+        .patch("/api/tickets/{id}", id)
+        .then()
+        .statusCode(200)
+        .body("status", equalTo("IN_PROGRESS"));
+
+    given()
+        .accept(ContentType.JSON)
+        .when()
+        .get("/api/tickets/{id}", id)
+        .then()
+        .body("status", equalTo("IN_PROGRESS"));
+  }
+
+  @Test
+  void changingStatusOfUnknownTicketIsNotFound() {
+    given()
+        .contentType(ContentType.JSON)
+        .body("""
+            { "status": "DONE" }
+            """)
+        .when()
+        .patch("/api/tickets/" + UUID.randomUUID())
+        .then()
+        .statusCode(404);
+  }
+
+  @Test
   void frontendOriginIsAllowed() {
     given()
         .header("Origin", "http://localhost:8000")
