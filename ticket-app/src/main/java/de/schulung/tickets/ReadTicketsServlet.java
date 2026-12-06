@@ -12,7 +12,7 @@ import java.util.UUID;
 
 /**
  * GET /tickets           - all tickets
- * GET /tickets?id=<id>   - a single ticket (404 if it does not exist)
+ * GET /tickets?id=<id>   - the detail page of a ticket (404 if it does not exist)
  * GET /tickets?status=X  - tickets with this status (400 for an unknown status)
  */
 @WebServlet("/tickets")
@@ -25,7 +25,6 @@ public class ReadTicketsServlet extends HttpServlet {
     String idParameter = request.getParameter("id");
     String statusParameter = request.getParameter("status");
 
-    List<Ticket> tickets;
     if (idParameter != null) {
       UUID id;
       try {
@@ -39,8 +38,16 @@ public class ReadTicketsServlet extends HttpServlet {
         response.sendError(HttpServletResponse.SC_NOT_FOUND, "Ticket " + id + " not found");
         return;
       }
-      tickets = List.of(ticket.get());
-    } else if (statusParameter != null) {
+      // A single ticket gets its own detail page.
+      request.setAttribute("ticket", ticket.get());
+      request
+        .getRequestDispatcher("/WEB-INF/views/ticket.jsp")
+        .forward(request, response);
+      return;
+    }
+
+    List<Ticket> tickets;
+    if (statusParameter != null) {
       Ticket.Status status;
       try {
         status = Ticket.Status.valueOf(statusParameter);
