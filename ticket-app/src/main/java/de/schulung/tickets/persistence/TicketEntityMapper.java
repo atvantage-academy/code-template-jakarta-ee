@@ -18,6 +18,7 @@ public class TicketEntityMapper {
     entity.setPriority(ticket.getPriority());
     entity.setDueDate(ticket.getDueDate());
     entity.setCreatedAt(ticket.getCreatedAt());
+    entity.setAssignee(ticket.getAssignee());
     return entity;
   }
 
@@ -30,6 +31,7 @@ public class TicketEntityMapper {
     ticket.setPriority(entity.getPriority());
     ticket.setDueDate(entity.getDueDate());
     ticket.setCreatedAt(entity.getCreatedAt());
+    ticket.setAssignee(entity.getAssignee());
     return ticket;
   }
 }

@@ -15,8 +15,10 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,12 +33,14 @@ class TicketServiceTest {
 
   @Mock
   TicketSink sink;
+  @Mock
+  UserDirectory userDirectory;
 
   TicketService service;
 
   @BeforeEach
   void setUp() {
-    service = new TicketService(sink, Ticket.Priority.LOW);
+    service = new TicketService(sink, userDirectory, Ticket.Priority.LOW);
   }
 
   @Test
@@ -68,6 +72,26 @@ class TicketServiceTest {
     when(sink.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
     assertEquals(Ticket.Priority.HIGH, service.create(ticket).getPriority());
+  }
+
+  @Test
+  void createWithKnownAssigneeSaves() {
+    Ticket ticket = new Ticket();
+    ticket.setAssignee("alice");
+    when(userDirectory.exists("alice")).thenReturn(true);
+    when(sink.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+    assertEquals("alice", service.create(ticket).getAssignee());
+  }
+
+  @Test
+  void createWithUnknownAssigneeIsRejected() {
+    Ticket ticket = new Ticket();
+    ticket.setAssignee("nobody");
+    when(userDirectory.exists("nobody")).thenReturn(false);
+
+    assertThrows(UnknownAssigneeException.class, () -> service.create(ticket));
+    verify(sink, never()).save(any());
   }
 
   @Test
