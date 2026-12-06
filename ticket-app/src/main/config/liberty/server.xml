@@ -7,9 +7,21 @@
     <feature>pages-4.0</feature>
     <feature>cdi-4.1</feature>
     <feature>validation-3.1</feature>
+    <feature>persistence-3.2</feature>
   </featureManager>
 
   <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
+
+  <!-- Die Datenbank: H2 als Datei. Den Treiber kopiert das liberty-maven-plugin nach
+       jdbc/ (copyDependencies in der pom.xml). -->
+  <variable name="db.path" defaultValue="${server.output.dir}/ticketdb"/>
+  <library id="h2Library">
+    <fileset dir="${server.config.dir}/jdbc" includes="h2-*.jar"/>
+  </library>
+  <dataSource id="ticketsDataSource" jndiName="jdbc/tickets">
+    <jdbcDriver libraryRef="h2Library"/>
+    <properties URL="jdbc:h2:file:${db.path}" user="sa" password=""/>
+  </dataSource>
 
   <!-- Die Anwendung unter http://localhost:9080/ -->
   <webApplication location="ticket-app.war" contextRoot="/"/>
