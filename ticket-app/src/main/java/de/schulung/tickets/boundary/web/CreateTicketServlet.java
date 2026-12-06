@@ -1,5 +1,7 @@
-package de.schulung.tickets;
+package de.schulung.tickets.boundary.web;
 
+import de.schulung.tickets.domain.Ticket;
+import de.schulung.tickets.domain.TicketService;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
