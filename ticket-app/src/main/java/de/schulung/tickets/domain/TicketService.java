@@ -1,5 +1,6 @@
 package de.schulung.tickets.domain;
 
+import de.schulung.tickets.shared.interceptors.LogPerformance;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -15,6 +16,7 @@ import java.util.stream.Stream;
  * tickets are stored - and gets it through the constructor, so a test can pass a mock.
  */
 @ApplicationScoped
+@LogPerformance
 public class TicketService {
 
   private final TicketSink sink;
@@ -25,7 +27,8 @@ public class TicketService {
   }
 
   // Only for the CDI container: for an @ApplicationScoped bean it creates a stand-in (proxy),
-  // and that needs a constructor without parameters. More on proxies with interceptors.
+  // and that needs a constructor without parameters. The proxy is also where interceptors
+  // like @LogPerformance come in.
   protected TicketService() {
     this(null);
   }
