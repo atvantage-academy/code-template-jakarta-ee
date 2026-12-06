@@ -1,5 +1,8 @@
 package de.schulung.tickets;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.ApplicationScoped;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -10,23 +13,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 /**
- * Manages the tickets in memory - one instance for the whole application (singleton).
- * Pragmatic for a start; the module on CDI lets the container manage it.
+ * Manages the tickets. The CDI container creates exactly one instance for the whole
+ * application (@ApplicationScoped) and hands it to everyone who asks for it with @Inject.
  */
+@ApplicationScoped
 public class TicketService {
-
-  private static final TicketService INSTANCE = new TicketService();
 
   private final Map<UUID, Ticket> tickets = new ConcurrentHashMap<>();
 
-  private TicketService() {
-    createSampleData();
-  }
-
-  public static TicketService getInstance() {
-    return INSTANCE;
-  }
-
+  @PostConstruct
   void createSampleData() {
     create(new Ticket()
         .setTitle("Login schlägt mit Umlauten im Passwort fehl")
