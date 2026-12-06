@@ -14,3 +14,7 @@ th, td {
   padding: .4rem .8rem;
   text-align: left;
 }
+
+.errors {
+  color: #b3261e;
+}

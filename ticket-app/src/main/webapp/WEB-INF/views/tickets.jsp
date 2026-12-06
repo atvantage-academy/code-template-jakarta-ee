@@ -39,14 +39,21 @@
 </table>
 
 <h2>Neues Ticket</h2>
+<c:if test="${not empty errors}">
+  <ul class="errors">
+    <c:forEach var="error" items="${errors}">
+      <li><c:out value="${error}"/></li>
+    </c:forEach>
+  </ul>
+</c:if>
 <form action="create-ticket" method="post">
   <p>
     <label for="title">Titel</label><br>
-    <input id="title" name="title" required>
+    <input id="title" name="title" value="<c:out value="${form.title}"/>">
   </p>
   <p>
     <label for="description">Beschreibung</label><br>
-    <textarea id="description" name="description" rows="4" cols="50"></textarea>
+    <textarea id="description" name="description" rows="4" cols="50"><c:out value="${form.description}"/></textarea>
   </p>
   <p>
     <label for="priority">Priorität</label><br>
@@ -58,7 +65,7 @@
   </p>
   <p>
     <label for="dueDate">Fällig am</label><br>
-    <input id="dueDate" name="dueDate" type="date">
+    <input id="dueDate" name="dueDate" type="date" value="${form.dueDate}">
   </p>
   <p>
     <button type="submit">Anlegen</button>
