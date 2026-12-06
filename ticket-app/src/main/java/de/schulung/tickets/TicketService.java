@@ -55,4 +55,18 @@ public class TicketService {
     entityManager.persist(ticket);
     return ticket;
   }
+
+  /**
+   * Sets the ticket to DONE. Returns false if there is no ticket with this id.
+   * The entity is managed inside the transaction - changing it is enough, no explicit save.
+   */
+  @Transactional
+  public boolean close(UUID id) {
+    Ticket ticket = entityManager.find(Ticket.class, id);
+    if (ticket == null) {
+      return false;
+    }
+    ticket.setStatus(Ticket.Status.DONE);
+    return true;
+  }
 }
