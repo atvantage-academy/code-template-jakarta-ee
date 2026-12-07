@@ -1,4 +1,4 @@
-package de.schulung.tickets;
+package de.schulung.tickets.domain;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
