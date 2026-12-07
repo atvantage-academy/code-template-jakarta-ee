@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ page import="de.schulung.tickets.boundary.web.TicketLabels" %>
 <!doctype html>
 <html lang="de">
 <head>
@@ -12,10 +13,10 @@
 
 <nav>
     Filter:
-  <a href="tickets">Alle</a> ·
-  <a href="tickets?status=OPEN">Offen</a> ·
-  <a href="tickets?status=IN_PROGRESS">In Arbeit</a> ·
-  <a href="tickets?status=DONE">Erledigt</a>
+  <a href="tickets">Alle</a>
+  <c:forEach var="status" items="${statuses}">
+    · <a href="tickets?status=${status.key}">${TicketLabels.status(status.value)}</a>
+  </c:forEach>
 </nav>
 
 <table>
@@ -27,8 +28,8 @@
     <tr>
       <td><a href="tickets?id=${ticket.id}">${ticket.id}</a></td>
       <td><c:out value="${ticket.title}"/></td>
-      <td>${ticket.status}</td>
-      <td>${ticket.priority}</td>
+      <td>${TicketLabels.status(ticket.status)}</td>
+      <td>${TicketLabels.priority(ticket.priority)}</td>
       <td>${ticket.dueDate}</td>
     </tr>
   </c:forEach>
@@ -51,9 +52,9 @@
   <p>
     <label for="priority">Priorität</label><br>
     <select id="priority" name="priority">
-      <option value="LOW">Niedrig</option>
-      <option value="MEDIUM" selected>Mittel</option>
-      <option value="HIGH">Hoch</option>
+      <c:forEach var="priority" items="${priorities}">
+        <option value="${priority.key}"${priority.value == 'MEDIUM' ? ' selected' : ''}>${TicketLabels.priority(priority.value)}</option>
+      </c:forEach>
     </select>
   </p>
   <p>

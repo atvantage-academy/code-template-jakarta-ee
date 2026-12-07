@@ -28,6 +28,8 @@ public class CreateTicketServlet extends HttpServlet {
   TicketService ticketService;
   @Inject
   Validator validator;
+  @Inject
+  TicketEnumMapper mapper;
 
   @Override
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -42,7 +44,7 @@ public class CreateTicketServlet extends HttpServlet {
     try {
       ticket.setPriority(priority == null || priority.isBlank()
           ? Ticket.Priority.MEDIUM
-          : Ticket.Priority.valueOf(priority));
+          : mapper.toPriority(priority));
     } catch (IllegalArgumentException e) {
       response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid priority: " + priority);
       return;
