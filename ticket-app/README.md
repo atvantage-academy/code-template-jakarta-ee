@@ -15,10 +15,16 @@ Alle Befehle laufen im Ordner `ticket-app/`.
 
 ## Bauen
 
-Baue das WAR (`target/ticket-app.war`):
+Baue das WAR (`target/ticket-app.war`) und führe die Unit-Tests aus:
 
 ```bash
 mvn package
+```
+
+Baue und teste alles: Maven startet dafür einen Liberty, führt die Integrationstests (`*IT`) gegen ihn aus und stoppt ihn wieder. Port 9080 muss frei sein – beende vorher einen laufenden Dev-Modus:
+
+```bash
+mvn verify
 ```
 
 ## Im Dev-Modus starten
@@ -29,7 +35,7 @@ Starte die Anwendung im Dev-Modus – Änderungen an Code und Konfiguration übe
 mvn liberty:dev
 ```
 
-Die Anwendung läuft unter <http://localhost:9080/>. **q** beendet den Dev-Modus.
+Die Anwendung läuft unter <http://localhost:9080/>. **Enter** startet die Tests gegen den laufenden Server, **q** beendet den Dev-Modus.
 
 ## Nach dem Bauen starten
 
@@ -73,6 +79,12 @@ Baue das WAR samt Server und starte ihn im Vordergrund – **Strg+C** beendet ih
 
 ```bash
 mvn -Pwildfly package wildfly:run
+```
+
+Baue und teste alles gegen einen WildFly:
+
+```bash
+mvn -Pwildfly verify
 ```
 
 `mvn -Pwildfly package` baut auch das ausführbare JAR, mit WildFly statt Liberty. Starte es auf Port 9080 und mit der Datenbank unter `target/`:
