@@ -22,6 +22,7 @@
     <rest-assured.version>7.0.0</rest-assured.version>
     <assertj-db.version>3.0.2</assertj-db.version>
     <mockito.version>5.25.0</mockito.version>
+    <weld-junit5.version>5.0.3.Final</weld-junit5.version>
 
     <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
     <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
@@ -112,6 +113,13 @@
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Ein CDI-Container (Weld) für Tests ohne Liberty -->
+    <dependency>
+      <groupId>org.jboss.weld</groupId>
+      <artifactId>weld-junit5</artifactId>
+      <version>${weld-junit5.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>

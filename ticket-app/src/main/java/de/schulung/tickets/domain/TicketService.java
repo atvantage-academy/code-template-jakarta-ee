@@ -1,9 +1,7 @@
 package de.schulung.tickets.domain;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
+import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -13,46 +11,35 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * Manages the tickets - now in the database, through the EntityManager of Jakarta Persistence.
+ * The business logic around tickets. It only knows the interface TicketSink, not how
+ * tickets are stored - and gets it injected, so a test can pass a mock.
  */
 @ApplicationScoped
 public class TicketService {
 
-  @PersistenceContext(unitName = "ticketsUnit")
-  EntityManager entityManager;
+  @Inject
+  TicketSink sink;
 
   public Stream<Ticket> findAll() {
-    return entityManager
-        .createQuery("SELECT t FROM Ticket t ORDER BY t.createdAt", Ticket.class)
-        .getResultList()
-        .stream();
+    return sink.findAll();
   }
 
   public Stream<Ticket> findByStatus(Ticket.Status status) {
-    return entityManager
-        .createQuery("SELECT t FROM Ticket t WHERE t.status = :status ORDER BY t.createdAt", Ticket.class)
-        .setParameter("status", status)
-        .getResultList()
-        .stream();
+    return sink.findByStatus(status);
   }
 
   public Optional<Ticket> findById(UUID id) {
-    return Optional.ofNullable(entityManager.find(Ticket.class, id));
+    return sink.findById(id);
   }
 
   public long count() {
-    return entityManager
-        .createQuery("SELECT COUNT(t) FROM Ticket t", Long.class)
-        .getSingleResult();
+    return sink.count();
   }
 
   // The container validates the parameter before the method runs (method validation):
   // an invalid ticket leads to a ConstraintViolationException.
-  // persist() needs a transaction - @Transactional starts one around the method.
-  @Transactional
   public Ticket create(@Valid @NotNull Ticket ticket) {
     ticket.setCreatedAt(LocalDateTime.now());
-    entityManager.persist(ticket);
-    return ticket;
+    return sink.save(ticket);
   }
 }
