@@ -5,9 +5,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.not;
@@ -111,5 +114,48 @@ class TicketServletsIT {
         .post("/create-ticket")
         .then()
         .statusCode(400);
+  }
+
+  @Test
+  void closedTicketIsDone() {
+    String title = uniqueTitle();
+    given()
+        .formParam("title", title)
+        .when()
+        .post("/create-ticket");
+    // The id is not known from outside - read it from the
+    // link in the row of the ticket in the list.
+    String page = when().get("/tickets?status=OPEN").asString();
+    Matcher row = Pattern
+        .compile("id=([0-9a-f-]{36})\">[^<]*</a></td>\\s*<td>"
+            + Pattern.quote(title))
+        .matcher(page);
+    assertThat(row.find())
+        .as("row of the ticket in the list")
+        .isTrue();
+    String id = row.group(1);
+
+    given()
+        .redirects().follow(false)
+        .formParam("id", id)
+        .when()
+        .post("/close-ticket")
+        .then()
+        .statusCode(302);
+
+    when()
+        .get("/tickets?status=DONE")
+        .then()
+        .body(containsString(title));
+  }
+
+  @Test
+  void closingUnknownTicketIsNotFound() {
+    given()
+        .formParam("id", UUID.randomUUID().toString())
+        .when()
+        .post("/close-ticket")
+        .then()
+        .statusCode(404);
   }
 }
