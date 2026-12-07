@@ -16,6 +16,7 @@
     <jakartaee-api.version>11.0.0</jakartaee-api.version>
 
     <jakarta.servlet.jsp.jstl.version>3.0.1</jakarta.servlet.jsp.jstl.version>
+    <h2.version>2.5.252</h2.version>
 
     <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
     <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
@@ -40,6 +41,13 @@
       <groupId>org.glassfish.web</groupId>
       <artifactId>jakarta.servlet.jsp.jstl</artifactId>
       <version>${jakarta.servlet.jsp.jstl.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <!-- The JDBC driver belongs in the server, not in the WAR (see copyDependencies) -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>${h2.version}</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>
@@ -87,6 +95,14 @@
                 <configDirectory>src/main/config/liberty</configDirectory>
                 <!-- liberty:package builds an executable JAR: server, configuration, application -->
                 <include>runnable</include>
+                <!-- Copies the H2 driver into the server, to ${server.config.dir}/jdbc -->
+                <copyDependencies>
+                  <location>jdbc</location>
+                  <dependency>
+                    <groupId>com.h2database</groupId>
+                    <artifactId>h2</artifactId>
+                  </dependency>
+                </copyDependencies>
               </configuration>
             </plugin>
           </plugins>
@@ -135,6 +151,8 @@
                   <layer>web-server</layer>
                   <layer>cdi</layer>
                   <layer>bean-validation</layer>
+                  <layer>jpa</layer>
+                  <layer>h2-driver</layer>
                   <layer>management</layer>
                 </layers>
                 <!-- As ROOT.war, the application lives under / - like contextRoot="/" in Liberty -->
@@ -144,7 +162,22 @@
                 <java-opts>
                   <!-- The same port as with Liberty -->
                   <java-opt>-Djboss.http.port=9080</java-opt>
+                  <!-- The database file (tickets-ds.xml) -->
+                  <java-opt>-Ddb.path=${project.build.directory}/ticketdb</java-opt>
                 </java-opts>
+              </configuration>
+            </plugin>
+            <!-- What lives under src/main/config/wildfly goes to WEB-INF/ -->
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-war-plugin</artifactId>
+              <configuration>
+                <webResources>
+                  <resource>
+                    <directory>src/main/config/wildfly</directory>
+                    <targetPath>WEB-INF</targetPath>
+                  </resource>
+                </webResources>
               </configuration>
             </plugin>
           </plugins>

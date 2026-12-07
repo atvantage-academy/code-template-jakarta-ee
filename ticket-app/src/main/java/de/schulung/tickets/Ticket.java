@@ -1,5 +1,11 @@
 package de.schulung.tickets;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -9,6 +15,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Entity(name = "Ticket") // JPQL: SELECT t FROM Ticket t
+@Table(name = "TICKETS") // table name in the database
 public class Ticket {
 
   public enum Status {
@@ -23,18 +31,27 @@ public class Ticket {
     HIGH
   }
 
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  @Column(name = "ID")
   private UUID id;
   @NotBlank
   @Size(min = 3, max = 100)
+  @Column(name = "TITLE")
   private String title;
   @Size(max = 1000)
+  @Column(name = "DESCRIPTION", length = 1000)
   private String description;
   @NotNull
+  @Column(name = "STATUS")
   private Status status;
   @NotNull
+  @Column(name = "PRIORITY")
   private Priority priority;
   @FutureOrPresent
+  @Column(name = "DUE_DATE")
   private LocalDate dueDate;
+  @Column(name = "CREATED_AT")
   private LocalDateTime createdAt;
 
   public UUID getId() {
