@@ -3,6 +3,7 @@ package de.schulung.tickets.persistence;
 import de.schulung.tickets.domain.Ticket;
 import de.schulung.tickets.domain.TicketSink;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
@@ -20,40 +21,45 @@ public class JpaTicketSink implements TicketSink {
 
   @PersistenceContext(unitName = "ticketsUnit")
   EntityManager entityManager;
+  @Inject
+  TicketEntityMapper mapper;
 
   @Override
   public Stream<Ticket> findAll() {
     return entityManager
-        .createQuery("SELECT t FROM Ticket t ORDER BY t.createdAt", Ticket.class)
-        .getResultList()
-        .stream();
+        .createQuery("SELECT t FROM TicketEntity t ORDER BY t.createdAt", TicketEntity.class)
+        .getResultList().stream()
+        .map(mapper::toDomain);
   }
 
   @Override
   public Stream<Ticket> findByStatus(Ticket.Status status) {
     return entityManager
-        .createQuery("SELECT t FROM Ticket t WHERE t.status = :status ORDER BY t.createdAt", Ticket.class)
+        .createQuery("SELECT t FROM TicketEntity t WHERE t.status = :status ORDER BY t.createdAt", TicketEntity.class)
         .setParameter("status", status)
-        .getResultList()
-        .stream();
+        .getResultList().stream()
+        .map(mapper::toDomain);
   }
 
   @Override
   public Optional<Ticket> findById(UUID id) {
-    return Optional.ofNullable(entityManager.find(Ticket.class, id));
+    return Optional.ofNullable(entityManager.find(TicketEntity.class, id))
+        .map(mapper::toDomain);
   }
 
   @Override
   public long count() {
     return entityManager
-        .createQuery("SELECT COUNT(t) FROM Ticket t", Long.class)
+        .createQuery("SELECT COUNT(t) FROM TicketEntity t", Long.class)
         .getSingleResult();
   }
 
   @Override
   @Transactional
   public Ticket save(Ticket ticket) {
-    entityManager.persist(ticket);
-    return ticket;
+    TicketEntity entity = mapper.toEntity(ticket);
+    entityManager.persist(entity);
+    // The database assigns the id - hand it back to the domain.
+    return mapper.toDomain(entity);
   }
 }

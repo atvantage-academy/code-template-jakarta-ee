@@ -25,11 +25,11 @@
   <tbody>
   <c:forEach var="ticket" items="${tickets}">
     <tr>
-      <td><a href="tickets?id=${ticket.id}">${ticket.id}</a></td>
-      <td><c:out value="${ticket.title}"/></td>
-      <td>${ticket.status}</td>
-      <td>${ticket.priority}</td>
-      <td>${ticket.dueDate}</td>
+      <td><a href="tickets?id=${ticket.id()}">${ticket.id()}</a></td>
+      <td><c:out value="${ticket.title()}"/></td>
+      <td>${ticket.status()}</td>
+      <td>${ticket.priority()}</td>
+      <td>${ticket.dueDate()}</td>
     </tr>
   </c:forEach>
   <c:if test="${empty tickets}">
