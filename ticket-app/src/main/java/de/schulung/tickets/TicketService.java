@@ -1,6 +1,8 @@
 package de.schulung.tickets;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -33,7 +35,9 @@ public class TicketService {
     return Optional.ofNullable(tickets.get(id));
   }
 
-  public Ticket create(Ticket ticket) {
+  // The container validates the parameter before the method runs (method validation):
+  // an invalid ticket leads to a ConstraintViolationException.
+  public Ticket create(@Valid @NotNull Ticket ticket) {
     ticket
         .setId(UUID.randomUUID())
         .setCreatedAt(LocalDateTime.now());
