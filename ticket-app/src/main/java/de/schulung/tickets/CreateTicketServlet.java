@@ -5,32 +5,34 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * POST /create-ticket - creates a ticket from the form fields and redirects to the list
  * (Post/Redirect/Get), so that reloading the page does not submit the form again.
+ * An invalid ticket is rejected with status 400 and the violated rules as message.
  */
 @WebServlet("/create-ticket")
 public class CreateTicketServlet extends HttpServlet {
 
   @Inject
   TicketService ticketService;
+  @Inject
+  Validator validator;
 
   @Override
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
     request.setCharacterEncoding("UTF-8");
-    String title = request.getParameter("title");
-    if (title == null || title.isBlank()) {
-      response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Title is required");
-      return;
-    }
 
     Ticket ticket = new Ticket();
-    ticket.setTitle(title.strip());
+    ticket.setTitle(request.getParameter("title"));
     ticket.setDescription(request.getParameter("description"));
     ticket.setStatus(Ticket.Status.OPEN);
 
@@ -52,6 +54,16 @@ public class CreateTicketServlet extends HttpServlet {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid due date: " + dueDate);
         return;
       }
+    }
+
+    Set<ConstraintViolation<Ticket>> violations = validator.validate(ticket);
+    if (!violations.isEmpty()) {
+      String message = violations.stream()
+          .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
+          .sorted()
+          .collect(Collectors.joining(", "));
+      response.sendError(HttpServletResponse.SC_BAD_REQUEST, message);
+      return;
     }
 
     ticketService.create(ticket);
