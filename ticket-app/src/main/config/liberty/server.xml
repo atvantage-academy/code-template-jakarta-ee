@@ -5,6 +5,7 @@
   <featureManager>
     <feature>servlet-6.1</feature>
     <feature>pages-4.0</feature>
+    <feature>cdi-4.1</feature>
   </featureManager>
 
   <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
