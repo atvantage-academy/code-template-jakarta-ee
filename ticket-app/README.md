@@ -90,7 +90,7 @@ mvn -Pwildfly verify
 `mvn -Pwildfly package` baut auch das ausführbare JAR, mit WildFly statt Liberty. Starte es auf Port 9080 und mit der Datenbank unter `target/`:
 
 ```bash
-java -jar target/ticket-app.jar -Djboss.http.port=9080 -Ddb.path=./target/ticketdb
+java -jar target/ticket-app.jar -Djboss.http.port=9080 "-Ddb.url=jdbc:h2:file:./target/ticketdb;AUTO_SERVER=TRUE"
 ```
 
 Die Adressen sind dieselben wie bei Liberty (Port 9080). WildFly belegt zusätzlich Port 9990 für die Verwaltung.
@@ -108,6 +108,6 @@ Was unter WildFly anders ist:
 
 ## Datenbank
 
-Die Daten liegen in einer H2-Datenbank als Datei im Serververzeichnis unter `target/liberty/`. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
+Die Daten liegen in einer H2-Datenbank als Datei unter `target/ticketdb`. Dev-Modus und `mvn verify` öffnen dieselbe Datei (`AUTO_SERVER=TRUE`), die Tests prüfen sie mit AssertJ-DB. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
 
 Ändert sich das Datenmodell (ein neues Feld), braucht es eine frische Datenbank: Die `persistence.xml` legt nur fehlende Tabellen an, keine fehlenden Spalten.
