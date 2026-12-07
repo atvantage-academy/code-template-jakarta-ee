@@ -108,6 +108,6 @@ Was unter WildFly anders ist:
 
 ## Datenbank
 
-Die Daten liegen in einer H2-Datenbank als Datei im Serververzeichnis unter `target/liberty/`. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
+Die Daten liegen in einer H2-Datenbank als Datei unter `target/ticketdb`. Dev-Modus und `mvn verify` öffnen dieselbe Datei (`AUTO_SERVER=TRUE`), die Tests prüfen sie mit AssertJ-DB. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
 
 Ändert sich das Datenmodell (ein neues Feld), braucht es eine frische Datenbank: Die `persistence.xml` legt nur fehlende Tabellen an, keine fehlenden Spalten.
