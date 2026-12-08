@@ -20,6 +20,8 @@ public class TicketService {
 
   @Inject
   TicketSink sink;
+  @Inject
+  UserDirectory userDirectory;
   // The settings of the domain - such as the default
   // priority, which comes from the configuration, not from
   // code.
@@ -49,6 +51,9 @@ public class TicketService {
   // The container validates the parameter before the method runs (method validation):
   // an invalid ticket leads to a ConstraintViolationException.
   public Ticket create(@Valid @NotNull Ticket ticket) {
+    if (ticket.getAssignee() != null && !userDirectory.exists(ticket.getAssignee())) {
+      throw new UnknownAssigneeException(ticket.getAssignee());
+    }
     ticket.setCreatedAt(LocalDateTime.now());
     if (ticket.getPriority() == null) {
       ticket.setPriority(config.getDefaultPriority());

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Users-Service">
+
+  <featureManager>
+    <feature>restfulWS-4.0</feature>
+    <feature>jsonb-3.0</feature>
+    <feature>cdi-4.1</feature>
+  </featureManager>
+
+  <!-- A different port than the ticket app (9080), so both can run side by side -->
+  <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9081" httpsPort="9444"/>
+
+  <webApplication location="users-service.war" contextRoot="/"/>
+
+</server>
