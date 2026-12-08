@@ -1,0 +1,190 @@
+openapi: 3.1.0
+info:
+  title: Ticket-App API
+  version: "1.0"
+  description: |
+    Die REST-Schnittstelle der Ticket-App – vorgegeben (API-first). Die Übungen zu
+    Jakarta REST setzen sie um; das Frontend unter `vorlagen/frontend/` spricht sie an.
+
+    Pflicht sind Lesen und Anlegen. Status ändern (`PATCH`) und Löschen (`DELETE`) sind
+    optional (Wiederholungsübungen).
+servers:
+  - url: http://localhost:9080/api
+tags:
+  - name: tickets
+    description: Tickets lesen, anlegen und ändern
+paths:
+  /tickets:
+    get:
+      tags: [tickets]
+      operationId: findTickets
+      summary: Alle Tickets lesen, optional nach Status gefiltert
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Nur Tickets mit diesem Status
+          schema:
+            $ref: '#/components/schemas/TicketStatus'
+      responses:
+        '200':
+          description: Die Tickets (leer, wenn es keine gibt)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [tickets]
+      operationId: createTicket
+      summary: Ein Ticket anlegen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ticket'
+      responses:
+        '201':
+          description: Das Ticket wurde angelegt.
+          headers:
+            Location:
+              description: Adresse des neuen Tickets
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /tickets/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [tickets]
+      operationId: findTicketById
+      summary: Ein Ticket lesen
+      responses:
+        '200':
+          description: Das Ticket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [tickets]
+      operationId: changeTicketStatus
+      summary: Den Status eines Tickets ändern (optional)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusChange'
+      responses:
+        '200':
+          description: Das geänderte Ticket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [tickets]
+      operationId: deleteTicket
+      summary: Ein Ticket löschen (optional)
+      responses:
+        '204':
+          description: Das Ticket wurde gelöscht.
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    TicketStatus:
+      type: string
+      enum: [OPEN, IN_PROGRESS, DONE]
+    TicketPriority:
+      type: string
+      enum: [LOW, MEDIUM, HIGH]
+    Ticket:
+      type: object
+      description: |
+        Ein Ticket – zum Lesen und zum Anlegen. Die Felder mit readOnly setzt der Server;
+        schickt ein Client sie beim Anlegen mit, werden sie ignoriert.
+      required: [id, title, status, priority, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 3f2a9c4e-8b1d-4e6f-9a7c-2d5e8f1b0c3a
+        title:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Login schlägt mit Umlauten im Passwort fehl
+        description:
+          type: [string, 'null']
+          maxLength: 1000
+          example: Beim Passwort „Größe1!“ meldet der Login „ungültig“.
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+          description: Ein neues Ticket ist immer offen.
+          readOnly: true
+        priority:
+          $ref: '#/components/schemas/TicketPriority'
+          description: Ohne Angabe beim Anlegen gilt die konfigurierte Standardpriorität.
+        dueDate:
+          description: Heute oder später, höchstens ein Jahr in der Zukunft.
+          type: [string, 'null']
+          format: date
+          example: '2027-01-15'
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+    StatusChange:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+    ValidationError:
+      description: Ungültige Eingaben – je ungültigem Feld eine Meldung
+      type: object
+      properties:
+        title:
+          type: string
+        violations:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+  responses:
+    BadRequest:
+      description: Ungültige Anfrage
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+    NotFound:
+      description: Ein Ticket mit dieser ID gibt es nicht.
