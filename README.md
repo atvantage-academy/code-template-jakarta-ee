@@ -49,17 +49,19 @@ Die Reihenfolge des Hauptstrangs:
 | Onion Architecture 1/3: Schichten | `loesung/onion-schichten` |
 | Onion Architecture 2/3: Dependency Inversion | `loesung/onion-dependency-inversion` |
 | Onion Architecture 3/3: Modell je Schicht | `loesung/onion-modell-je-schicht` |
-| Eigene Constraints | `loesung/eigene-constraints` |
-| REST: Tickets lesen | `loesung/rest-tickets-lesen` |
-| REST: Ticket anlegen | `loesung/rest-ticket-anlegen` |
-| Interceptors | `loesung/interceptors` |
-| Jakarta Data | `loesung/jakarta-data` |
+| REST-API mit Jakarta REST | `loesung/rest` |
+| CDI Events | `loesung/cdi-events` |
 | MicroProfile Config | `loesung/microprofile-config` |
 
 **Seitenzweige** zweigen vom Stand ihres Moduls ab, und keine andere Lösung baut auf ihnen
 auf: die Wiederholungsübungen (`loesung/wiederholung-…`), die Wahlpool-Module zu MicroProfile
-(`loesung/mp-…`, alle vom Stand nach MicroProfile Config) und der Bonus
-`loesung/mapstruct-lombok`. REST Client und Fault Tolerance bringen einen zweiten Dienst mit,
+(`loesung/mp-…`, alle vom Stand nach MicroProfile Config) und die Module des Blocks
+„Clean Code“.
+
+**Die Lösungen des Blocks „Clean Code“ sind Sackgassen:** `loesung/eigene-constraints`,
+`loesung/interceptors`, `loesung/jakarta-data` und `loesung/mapstruct-lombok` zweigen jede
+einzeln vom Stand nach CDI Events ab. Keine ist Ausgangsstand einer weiteren Übung – auch
+nicht der nächsten im selben Block; MicroProfile Config beginnt ebenfalls bei CDI Events. REST Client und Fault Tolerance bringen einen zweiten Dienst mit,
 `users-service/`.
 
 ## Vorlagen
@@ -76,7 +78,7 @@ Unter [`vorlagen/`](vorlagen/) liegt, was die Übungen vorgeben:
 
   Danach läuft es unter <http://localhost:8000>. Die Adresse der API steht in
   `vorlagen/frontend/config.js`; der Liberty muss den Ursprung `http://localhost:8000` per CORS
-  erlauben (Übung „REST: Tickets lesen“).
+  erlauben (Übung „REST-API mit Jakarta REST“).
 
 ## Bauen und starten
 
