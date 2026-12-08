@@ -19,4 +19,9 @@ public interface TicketSink {
   long count();
 
   Ticket save(Ticket ticket);
+
+  /**
+   * Deletes the ticket. Returns false if there is no ticket with this id.
+   */
+  boolean deleteById(UUID id);
 }

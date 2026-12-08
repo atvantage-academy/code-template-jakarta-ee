@@ -65,4 +65,15 @@ class TicketServiceTest {
     assertThat(service.findByStatus(Ticket.Status.OPEN))
         .containsExactly(ticket);
   }
+
+  @Test
+  void deleteAsksTheSink() {
+    UUID id = UUID.randomUUID();
+    when(sink.deleteById(id))
+        .thenReturn(true);
+
+    assertThat(service.delete(id))
+        .isTrue();
+    verify(sink).deleteById(id);
+  }
 }
