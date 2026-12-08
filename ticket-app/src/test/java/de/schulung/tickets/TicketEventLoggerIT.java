@@ -37,6 +37,10 @@ import static org.awaitility.Awaitility.await;
  */
 class TicketEventLoggerIT {
 
+  // Creating a ticket needs the role agent (MicroProfile JWT).
+  private static final String AGENT_TOKEN =
+      JwtTokens.token("alice", "agent");
+
   @BeforeAll
   static void setUp() {
     RestAssured.baseURI = System
@@ -54,6 +58,7 @@ class TicketEventLoggerIT {
     String title = "Test " + UUID.randomUUID();
 
     String id = given()
+        .auth().oauth2(AGENT_TOKEN)
         .contentType(ContentType.JSON)
         .body("""
             { "title": "%s" }
