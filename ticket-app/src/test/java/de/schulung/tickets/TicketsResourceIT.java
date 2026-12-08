@@ -170,7 +170,7 @@ class TicketsResourceIT {
         .contentType(ContentType.JSON)
         .body("""
             { "title": "ab", "dueDate": "%s" }
-            """.formatted(LocalDate.now().minusDays(1)))
+            """.formatted(LocalDate.now().plusYears(2)))
         .when()
         .post("/api/tickets")
         .then()

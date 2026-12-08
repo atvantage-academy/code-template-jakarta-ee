@@ -1,13 +1,15 @@
 package de.schulung.tickets.boundary.rest;
 
 import de.schulung.tickets.domain.Ticket;
+import de.schulung.tickets.domain.validation.TicketTitle;
+import de.schulung.tickets.shared.validation.MaximumFuture;
 import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.validation.constraints.FutureOrPresent;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 /**
@@ -16,20 +18,20 @@ import java.util.UUID;
  * id, status and createdAt are read-only: the server sets
  * them. @JsonbTransient on the setter ignores them when
  * reading JSON - a client cannot send them - but still
- * writes them into the response. The rules repeat those
- * of the domain model - for now.
+ * writes them into the response. The constraints are
+ * those of the domain model - reused, not repeated.
  */
 public class TicketDto {
 
   private UUID id;
-  @NotBlank
-  @Size(min = 3, max = 100)
+  @TicketTitle
   private String title;
   @Size(max = 1000)
   private String description;
   private Ticket.Status status;
   private Ticket.Priority priority;
   @FutureOrPresent
+  @MaximumFuture(value = 1, unit = ChronoUnit.YEARS)
   private LocalDate dueDate;
   private LocalDateTime createdAt;
 
