@@ -135,7 +135,7 @@ class TicketsResourceIT {
   }
 
   @Test
-  void createWithoutPriorityUsesMedium() {
+  void createWithoutPriorityUsesTheConfiguredDefault() {
     given()
         .contentType(ContentType.JSON)
         .body("""

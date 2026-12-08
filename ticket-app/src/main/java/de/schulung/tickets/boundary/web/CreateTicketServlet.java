@@ -42,8 +42,9 @@ public class CreateTicketServlet extends HttpServlet {
 
     String priority = request.getParameter("priority");
     try {
+      // Without a priority, the TicketService applies the configured default.
       ticket.setPriority(priority == null || priority.isBlank()
-          ? Ticket.Priority.MEDIUM
+          ? null
           : mapper.toPriority(priority));
     } catch (IllegalArgumentException e) {
       response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid priority: " + priority);

@@ -34,7 +34,7 @@ public class Ticket {
   private String description;
   @NotNull
   private Status status;
-  @NotNull
+  // Without a priority, the TicketService applies the configured default.
   private Priority priority;
   @FutureOrPresent
   private LocalDate dueDate;

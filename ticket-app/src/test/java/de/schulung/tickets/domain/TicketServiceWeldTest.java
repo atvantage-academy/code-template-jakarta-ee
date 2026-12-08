@@ -5,6 +5,7 @@ import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Inject;
 import jakarta.validation.ConstraintViolationException;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.hibernate.validator.cdi.ValidationExtension;
 import org.jboss.weld.junit5.auto.AddBeanClasses;
 import org.jboss.weld.junit5.auto.AddExtensions;
@@ -34,6 +35,7 @@ import static org.mockito.Mockito.when;
 @EnableAutoWeld
 @AddBeanClasses({
     TicketService.class,
+    DomainConfig.class,
     TicketServiceWeldTest.EventRecorder.class
 })
 // Bean Validation for CDI beans: registers the interceptor for method validation.
@@ -45,6 +47,12 @@ class TicketServiceWeldTest {
   @Produces
   @Mock
   TicketSink sink;
+  // The real DomainConfig runs in the container; this field
+  // stands in for MicroProfile Config, which the test
+  // container does not have.
+  @Produces
+  @ConfigProperty(name = "tickets.default-priority")
+  Ticket.Priority defaultPriority = Ticket.Priority.LOW;
 
   @Inject
   TicketService service;

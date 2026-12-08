@@ -35,6 +35,11 @@ class TicketServiceTest {
   @Mock
   Event<TicketCreatedEvent> ticketCreated;
 
+  // The settings of the domain: a mock, so each test says
+  // which value it needs.
+  @Mock
+  DomainConfig config;
+
   @InjectMocks
   TicketService service;
 
@@ -67,6 +72,30 @@ class TicketServiceTest {
 
     verify(ticketCreated)
         .fire(new TicketCreatedEvent(created));
+  }
+
+  @Test
+  void createWithoutPriorityUsesTheConfiguredDefault() {
+    when(config.getDefaultPriority())
+        .thenReturn(Ticket.Priority.LOW);
+    when(sink.save(any()))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+
+    Ticket created = service.create(new Ticket());
+
+    assertThat(created.getPriority())
+        .isEqualTo(Ticket.Priority.LOW);
+  }
+
+  @Test
+  void createKeepsAGivenPriority() {
+    Ticket ticket = new Ticket();
+    ticket.setPriority(Ticket.Priority.HIGH);
+    when(sink.save(any()))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+
+    assertThat(service.create(ticket).getPriority())
+        .isEqualTo(Ticket.Priority.HIGH);
   }
 
   @Test
