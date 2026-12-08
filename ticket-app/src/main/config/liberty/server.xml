@@ -11,6 +11,7 @@
     <feature>restfulWS-4.0</feature>
     <feature>jsonb-3.0</feature>
     <feature>mpConfig-3.1</feature>
+    <feature>mpTelemetry-2.1</feature>
   </featureManager>
 
   <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
@@ -37,6 +38,9 @@
         maxAge="3600"/>
 
   <!-- The application at http://localhost:9080/ -->
-  <webApplication location="ticket-app.war" contextRoot="/"/>
+  <webApplication location="ticket-app.war" contextRoot="/">
+    <!-- The application may see the OpenTelemetry API (for @WithSpan) -->
+    <classloader apiTypeVisibility="+third-party"/>
+  </webApplication>
 
 </server>
