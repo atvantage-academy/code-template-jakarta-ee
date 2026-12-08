@@ -19,4 +19,9 @@ public interface TicketSink {
   long count();
 
   Ticket save(Ticket ticket);
+
+  /**
+   * Stores the changes to an existing ticket.
+   */
+  Ticket update(Ticket ticket);
 }

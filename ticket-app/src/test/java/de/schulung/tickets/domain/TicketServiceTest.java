@@ -89,4 +89,31 @@ class TicketServiceTest {
     assertThat(service.findByStatus(Ticket.Status.OPEN))
         .containsExactly(ticket);
   }
+
+  @Test
+  void changeStatusUpdatesTheTicket() {
+    UUID id = UUID.randomUUID();
+    Ticket ticket = new Ticket();
+    ticket.setStatus(Ticket.Status.OPEN);
+    when(sink.findById(id))
+        .thenReturn(Optional.of(ticket));
+    when(sink.update(any()))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+
+    Ticket changed = service.changeStatus(id, Ticket.Status.DONE).orElseThrow();
+
+    assertThat(changed.getStatus())
+        .isEqualTo(Ticket.Status.DONE);
+    verify(sink).update(ticket);
+  }
+
+  @Test
+  void changeStatusOfUnknownTicketIsEmpty() {
+    UUID id = UUID.randomUUID();
+    when(sink.findById(id))
+        .thenReturn(Optional.empty());
+
+    assertThat(service.changeStatus(id, Ticket.Status.DONE))
+        .isEmpty();
+  }
 }
