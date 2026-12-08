@@ -137,6 +137,98 @@ body.sidebar-resizing * {
     overflow-x: auto;
 }
 
+/* Kopierknöpfe nach Vorbild des Skriptoriums: Klemmbrett als SVG-Maske in
+   currentColor, nach dem Kopieren ein Haken. Sie stehen im Rahmen um die
+   Tabelle, der nicht mitscrollt, und erscheinen beim Überfahren und mit dem
+   Fokus; ohne Überfahren (Touch) immer. */
+.code-frame {
+    position: relative;
+}
+
+.copy-btn {
+    position: absolute;
+    right: .5rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    border: 1px solid transparent;
+    border-radius: .25rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 120ms ease-in-out;
+}
+
+.copy-btn::before {
+    content: "";
+    display: block;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.copy-btn.is-copied::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+}
+
+/* Die ganze Datei: wie der Knopf am Codeblock im Skriptorium. */
+.copy-file {
+    top: .5rem;
+    padding: 6px;
+    color: #fff;
+    background: var(--bs-primary);
+}
+
+.copy-file::before {
+    width: 16px;
+    height: 16px;
+}
+
+.copy-file:hover,
+.copy-file:focus-visible {
+    background: color-mix(in srgb, var(--bs-primary) 80%, #000);
+}
+
+/* Neue Zeilen im Diff: dezent, passt in eine Zeile (top setzt site.js). */
+.copy-hunk {
+    padding: 2px;
+    color: var(--bs-secondary-color);
+    background: var(--bs-body-bg);
+    border-color: var(--project-border);
+}
+
+.copy-hunk::before {
+    width: 13px;
+    height: 13px;
+}
+
+.copy-hunk:hover,
+.copy-hunk:focus-visible {
+    color: var(--bs-success-text-emphasis);
+    border-color: var(--bs-success-border-subtle);
+}
+
+.code-frame:hover > .copy-file,
+.copy-btn:focus-visible,
+.copy-btn.is-visible,
+.copy-btn.is-copied {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .copy-btn {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .copy-btn {
+        transition: none;
+    }
+}
+
 .code-table {
     width: 100%;
     margin: 0;

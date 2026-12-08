@@ -131,6 +131,128 @@
         apply();
     }
 
+    // Kopieren wie im Skriptorium: navigator.clipboard gibt es nur im sicheren
+    // Kontext (https, localhost) – sonst und bei Ablehnung über ein Textfeld.
+    function copyText(text) {
+        if (navigator.clipboard?.writeText && window.isSecureContext) {
+            return navigator.clipboard.writeText(text).catch(() => copyViaField(text));
+        }
+        return copyViaField(text);
+    }
+
+    function copyViaField(text) {
+        return new Promise((resolve, reject) => {
+            const field = document.createElement("textarea");
+            field.value = text;
+            field.setAttribute("readonly", "");
+            field.style.position = "fixed";
+            field.style.opacity = "0";
+            document.body.appendChild(field);
+            field.select();
+            try {
+                document.execCommand("copy") ? resolve() : reject();
+            } catch (error) {
+                reject(error);
+            } finally {
+                field.remove();
+            }
+        });
+    }
+
+    // Kopiert den Text der Zeilen und zeigt kurz einen Haken. Jede Zeile endet
+    // mit einem Umbruch, damit eingefügte Zeilen ganze Zeilen bleiben.
+    function copyRows(button, rows) {
+        const text = rows
+            .map(row => row.querySelector("td.code-line")?.textContent ?? "")
+            .join("\n") + "\n";
+        const label = button.title;
+        copyText(text).then(() => {
+            button.classList.add("is-copied");
+            button.title = "Kopiert!";
+            setTimeout(() => {
+                button.classList.remove("is-copied");
+                button.title = label;
+            }, 1500);
+        }).catch(() => { /* beide Wege versperrt – der Knopf bleibt unmarkiert */ });
+    }
+
+    // Neue Zeilen im Diff: je zusammenhängendem Abschnitt ein dezenter Knopf,
+    // rechts in der ersten Zeile. Er steht im Rahmen, nicht in der Tabelle, und
+    // scrollt deshalb nicht mit langen Zeilen aus dem Bild. Gelöschte Zeilen
+    // bekommen keinen.
+    function hunksOf(frame) {
+        const hunks = [];
+        let current = null;
+        frame.querySelectorAll("tr").forEach(row => {
+            if (row.classList.contains("diff-add")) {
+                if (!current) hunks.push(current = []);
+                current.push(row);
+            } else {
+                current = null;
+            }
+        });
+        return hunks;
+    }
+
+    function initCopy() {
+        const placers = [];
+
+        document.querySelectorAll(".code-frame").forEach(frame => {
+            const fileButton = frame.querySelector(":scope > [data-copy-file]");
+            fileButton?.addEventListener("click", () => {
+                copyRows(fileButton, [...frame.querySelectorAll("tr")]);
+            });
+
+            hunksOf(frame).forEach(rows => {
+                const numbers = rows.map(row => row.children[1]?.textContent.trim());
+                const range = numbers.length > 1
+                    ? `${numbers[0]}–${numbers[numbers.length - 1]}`
+                    : numbers[0];
+                const label = numbers.length > 1
+                    ? `Neue Zeilen ${range} kopieren`
+                    : `Neue Zeile ${range} kopieren`;
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "copy-btn copy-hunk";
+                button.title = label;
+                button.setAttribute("aria-label", label);
+                frame.appendChild(button);
+
+                const place = () => {
+                    const first = rows[0].getBoundingClientRect();
+                    const top = first.top - frame.getBoundingClientRect().top;
+                    button.style.top = `${top + (first.height - button.offsetHeight) / 2}px`;
+                };
+                placers.push(place);
+
+                const show = () => {
+                    place();
+                    button.classList.add("is-visible");
+                };
+                const hide = event => {
+                    const to = event.relatedTarget;
+                    if (to === button || rows.some(row => row.contains(to))) return;
+                    button.classList.remove("is-visible");
+                };
+                rows.forEach(row => {
+                    row.addEventListener("mouseenter", show);
+                    row.addEventListener("mouseleave", hide);
+                });
+                button.addEventListener("mouseleave", hide);
+                button.addEventListener("focus", place);
+                button.addEventListener("click", () => copyRows(button, rows));
+            });
+        });
+
+        // Ohne Überfahren (Touch) stehen die Knöpfe immer da – dann muss ihre
+        // Lage auch ohne Überfahren stimmen, ebenso nach dem Umschalten der Ansicht.
+        const placeAll = () => placers.forEach(place => place());
+        placeAll();
+        window.addEventListener("resize", placeAll);
+        document.getElementById("fileFullToggle")?.addEventListener("change", placeAll);
+    }
+
     let searchIndexPromise = null;
 
     async function loadSearchIndex() {
@@ -280,5 +402,6 @@
     initTree();
     initViewToggle("treeFullToggle", "data-tree-view", "pr-tree-full");
     initViewToggle("fileFullToggle", "data-diff-view", "pr-file-full");
+    initCopy();
     initSearch();
 })();
