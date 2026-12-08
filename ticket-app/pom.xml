@@ -143,6 +143,12 @@
       <artifactId>rest-assured</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Evaluate JSON responses (a separate artifact since REST Assured 6) -->
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>json-path</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.assertj</groupId>
       <artifactId>assertj-db</artifactId>
@@ -306,6 +312,8 @@
                   <layer>cdi</layer>
                   <layer>bean-validation</layer>
                   <layer>jpa</layer>
+                  <layer>jaxrs</layer>
+                  <layer>jsonb</layer>
                   <layer>h2-driver</layer>
                   <layer>management</layer>
                 </layers>

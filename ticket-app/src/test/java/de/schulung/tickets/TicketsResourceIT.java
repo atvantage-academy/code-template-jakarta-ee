@@ -1,0 +1,193 @@
+package de.schulung.tickets;
+
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+import static io.restassured.RestAssured.given;
+import static io.restassured.RestAssured.when;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
+
+class TicketsResourceIT {
+
+  @BeforeAll
+  static void setUp() {
+    RestAssured.baseURI = System.getProperty("app.url", "http://localhost:9080");
+  }
+
+  // Creates a ticket over the API and returns its id.
+  private static String createTicket(String title) {
+    return given()
+        .contentType(ContentType.JSON)
+        .body("""
+            { "title": "%s" }
+            """.formatted(title))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(201)
+        .extract()
+        .jsonPath()
+        .getString("id");
+  }
+
+  @Test
+  void listReturnsJson() {
+    String title = "Test " + UUID.randomUUID();
+    createTicket(title);
+
+    given()
+        .accept(ContentType.JSON)
+        .when()
+        .get("/api/tickets")
+        .then()
+        .statusCode(200)
+        .contentType(ContentType.JSON)
+        .body("title", hasItem(title));
+  }
+
+  @Test
+  void filterByStatusReturnsOnlyThatStatus() {
+    createTicket("Test " + UUID.randomUUID());
+
+    given()
+        .accept(ContentType.JSON)
+        .queryParam("status", "OPEN")
+        .when()
+        .get("/api/tickets")
+        .then()
+        .statusCode(200)
+        .body("status", everyItem(equalTo("OPEN")));
+  }
+
+  @Test
+  void unknownStatusIsBadRequest() {
+    given()
+        .queryParam("status", "SOMETIMES")
+        .when()
+        .get("/api/tickets")
+        .then()
+        .statusCode(400);
+  }
+
+  @Test
+  void singleTicketIsFound() {
+    String title = "Test " + UUID.randomUUID();
+    String id = createTicket(title);
+
+    given()
+        .accept(ContentType.JSON)
+        .when()
+        .get("/api/tickets/{id}", id)
+        .then()
+        .statusCode(200)
+        .body("id", equalTo(id))
+        .body("title", equalTo(title))
+        .body("status", equalTo("OPEN"));
+  }
+
+  @Test
+  void unknownTicketIsNotFound() {
+    when()
+        .get("/api/tickets/" + UUID.randomUUID())
+        .then()
+        .statusCode(404);
+  }
+
+  @Test
+  void createReturnsLocationAndTicket() {
+    String title = "Test " + UUID.randomUUID();
+
+    String location = given()
+        .contentType(ContentType.JSON)
+        .accept(ContentType.JSON)
+        .body("""
+            {
+              "title": "%s",
+              "priority": "HIGH",
+              "dueDate": "%s"
+            }
+            """.formatted(title, LocalDate.now().plusDays(7)))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(201)
+        .body("title", equalTo(title))
+        .body("status", equalTo("OPEN"))
+        .body("priority", equalTo("HIGH"))
+        .extract()
+        .header("Location");
+
+    given()
+        .accept(ContentType.JSON)
+        .when()
+        .get(location)
+        .then()
+        .statusCode(200)
+        .body("title", equalTo(title));
+  }
+
+  @Test
+  void createWithoutPriorityUsesMedium() {
+    given()
+        .contentType(ContentType.JSON)
+        .body("""
+            { "title": "Test %s" }
+            """.formatted(UUID.randomUUID()))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(201)
+        .body("priority", equalTo("MEDIUM"));
+  }
+
+  @Test
+  void createIgnoresReadOnlyProperties() {
+    String id = UUID.randomUUID().toString();
+    given()
+        .contentType(ContentType.JSON)
+        .body("""
+            { "id": "%s", "title": "Test %s", "status": "DONE" }
+            """.formatted(id, UUID.randomUUID()))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(201)
+        .body("id", not(equalTo(id)))
+        .body("status", equalTo("OPEN"));
+  }
+
+  @Test
+  void invalidTicketIsBadRequestWithViolations() {
+    given()
+        .contentType(ContentType.JSON)
+        .body("""
+            { "title": "ab", "dueDate": "%s" }
+            """.formatted(LocalDate.now().minusDays(1)))
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(400)
+        .contentType(ContentType.JSON)
+        .body("violations.field", hasItem("title"))
+        .body("violations.field", hasItem("dueDate"));
+  }
+
+  @Test
+  void frontendOriginIsAllowed() {
+    given()
+        .header("Origin", "http://localhost:8000")
+        .when()
+        .get("/api/tickets")
+        .then()
+        .statusCode(200)
+        .header("Access-Control-Allow-Origin", "http://localhost:8000");
+  }
+}
