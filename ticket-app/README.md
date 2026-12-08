@@ -100,6 +100,7 @@ Was unter WildFly anders ist:
 - Die Datenquelle steht in `src/main/config/wildfly/tickets-ds.xml` statt in der `server.xml`.
 - CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
 - Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
+- Health steht unter <http://localhost:9990/health>, am Verwaltungsport.
 
 ## Adressen
 
@@ -108,6 +109,7 @@ Was unter WildFly anders ist:
 | <http://localhost:9080/> | Startseite |
 | <http://localhost:9080/tickets> | Tickets als HTML (Servlets und JSP), Filter per `?status=` |
 | <http://localhost:9080/api/tickets> | REST-API (JSON) nach `vorlagen/openapi.yaml` |
+| <http://localhost:9080/health/ready> | Readiness (und `/health/live`) |
 
 ## Log
 
