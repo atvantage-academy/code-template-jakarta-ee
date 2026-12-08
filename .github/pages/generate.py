@@ -790,6 +790,19 @@ def render_overview(version: Version) -> str:
   return render_shell(version.title, version, content)
 
 
+def render_code_frame(table: str, copy_file: bool) -> str:
+  """Rahmen um eine Codeansicht: scrollt nicht mit, trägt die Kopierknöpfe.
+
+  copy_file setzt den Knopf für die ganze Datei (oben rechts); die Knöpfe
+  für neue Zeilen im Diff setzt site.js je zusammenhängendem Abschnitt.
+  """
+  button = (
+    '<button type="button" class="copy-btn copy-file" data-copy-file '
+    'title="Datei kopieren" aria-label="Datei kopieren"></button>'
+  ) if copy_file else ""
+  return f'<div class="code-frame">{button}<div class="code-scroll">{table}</div></div>'
+
+
 def render_code_table(path: str, text: str) -> str:
   rows = [
     f'<tr><td class="code-line-number">{number}</td>'
@@ -867,9 +880,10 @@ def render_source(path: str, version: Version) -> str:
     if new_text is None:
       final = '<div class="p-3 text-body-secondary">Die Datei wurde gelöscht.</div>'
     else:
-      final = render_code_table(path, new_text)
+      final = render_code_frame(render_code_table(path, new_text), copy_file=True)
+    changes_table = render_diff_table(path, diff_rows(path, old_text, new_text))
     body = (
-      f'<div data-diff-view="changes">{render_diff_table(path, diff_rows(path, old_text, new_text))}</div>'
+      f'<div data-diff-view="changes">{render_code_frame(changes_table, copy_file=False)}</div>'
       f'<div data-diff-view="full" class="d-none">{final}</div>'
     )
     toggle = render_full_toggle("fileFullToggle")
@@ -880,7 +894,7 @@ def render_source(path: str, version: Version) -> str:
       '</div>'
     )
   elif new_text is not None:
-    body = render_code_table(path, new_text)
+    body = render_code_frame(render_code_table(path, new_text), copy_file=True)
   else:
     body = '<div class="p-3 text-body-secondary">Binärdatei – keine Textansicht.</div>'
 
@@ -900,7 +914,7 @@ def render_source(path: str, version: Version) -> str:
         </span>
     </div>
     {preview}
-    <div class="code-scroll">{body}</div>
+    {body}
 </div>
 """
   return render_shell(path, version, content)
