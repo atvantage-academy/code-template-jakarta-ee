@@ -55,14 +55,24 @@ Die Reihenfolge des Hauptstrangs:
 
 **Seitenzweige** zweigen vom Stand ihres Moduls ab, und keine andere Lösung baut auf ihnen
 auf: die Wiederholungsübungen (`loesung/wiederholung-…`), die Wahlpool-Module zu MicroProfile
-(`loesung/mp-…`, alle vom Stand nach MicroProfile Config) und die Module des Blocks
-„Clean Code“.
+(`loesung/mp-…`, alle vom Stand nach MicroProfile Config) und die Module der Blöcke
+„Clean Code“ und „Vertiefungen“.
 
 **Die Lösungen des Blocks „Clean Code“ sind Sackgassen:** `loesung/eigene-constraints`,
 `loesung/interceptors`, `loesung/jakarta-data` und `loesung/mapstruct-lombok` zweigen jede
 einzeln vom Stand nach CDI Events ab. Keine ist Ausgangsstand einer weiteren Übung – auch
-nicht der nächsten im selben Block; MicroProfile Config beginnt ebenfalls bei CDI Events. REST Client und Fault Tolerance bringen einen zweiten Dienst mit,
-`users-service/`.
+nicht der nächsten im selben Block; MicroProfile Config beginnt ebenfalls bei CDI Events.
+
+**Auch die Vertiefungen sind Sackgassen** – für Schnelle und zum Nacharbeiten, keine baut auf
+einer anderen auf:
+
+| Vertiefung | Branch | zweigt ab von |
+|---|---|---|
+| Enums mit eigenem Converter speichern | `loesung/enum-converter` | `loesung/microprofile-config` |
+| Fehler der REST-API nach RFC 9457 | `loesung/problem-details` | `loesung/microprofile-config` |
+| Ereignisse mit einem Interceptor feuern | `loesung/interceptor-ereignisse` | `loesung/interceptors` |
+
+REST Client und Fault Tolerance bringen einen zweiten Dienst mit, `users-service/`.
 
 ## Vorlagen
 
