@@ -8,7 +8,7 @@ mit Maven gebaut.
 
 - JDK 21
 - ein installiertes Maven 3.9 oder neuer – bewusst ohne Wrapper (`mvnw`)
-- Port 9080 frei (unter WildFly zusätzlich 9990)
+- Port 9080 frei (unter WildFly zusätzlich 9990), für `mvn verify` außerdem 9180 und 9543 (unter WildFly zusätzlich 10090)
 - keine Container: Docker oder Podman braucht die Anwendung nicht
 
 Alle Befehle laufen im Ordner `ticket-app/`.
@@ -21,7 +21,7 @@ Baue das WAR (`target/ticket-app.war`) und führe die Unit-Tests aus:
 mvn package
 ```
 
-Baue und teste alles: Maven startet dafür einen Liberty, führt die Integrationstests (`*IT`) gegen ihn aus und stoppt ihn wieder. Port 9080 muss frei sein – beende vorher einen laufenden Dev-Modus:
+Baue und teste alles: Maven startet dafür einen eigenen Liberty (`testServer`, Port 9180, Datenbank `target/ticketdb-test`, bei jedem Lauf frisch), führt die Integrationstests (`*IT`) gegen ihn aus und stoppt ihn wieder. Ein laufender Dev-Modus darf dabei weiterlaufen – beide kommen sich nicht in die Quere:
 
 ```bash
 mvn verify
@@ -36,6 +36,8 @@ mvn liberty:dev
 ```
 
 Die Anwendung läuft unter <http://localhost:9080/>. **Enter** startet die Tests gegen den laufenden Server, **q** beendet den Dev-Modus.
+
+Die Integrationstests lassen sich bei laufendem Dev-Modus auch aus der IDE starten. Sie finden den Server über `src/test/resources/it.properties`; Maven füllt die Datei aus den Properties der `pom.xml` (`http.port`, `db.url`). Nur `mvn verify` setzt andere Werte (Failsafe, Ausführung `test-server`).
 
 ## Nach dem Bauen starten
 
@@ -81,7 +83,7 @@ Baue das WAR samt Server und starte ihn im Vordergrund – **Strg+C** beendet ih
 mvn -Pwildfly package wildfly:run
 ```
 
-Baue und teste alles gegen einen WildFly:
+Baue und teste alles gegen einen eigenen WildFly – Port 9180, Verwaltung 10090, Datenbank `target/ticketdb-test`; ein laufender Dev-Modus darf weiterlaufen:
 
 ```bash
 mvn -Pwildfly verify
@@ -111,11 +113,11 @@ Was unter WildFly anders ist:
 
 ## Log
 
-Jedes neue Ticket meldet der `TicketService` als Ereignis (`TicketCreatedEvent`); der `TicketEventLogger` schreibt es ins Log: `Ticket created: «Titel» («ID»)`. Der Integrationstest `TicketEventLoggerIT` sucht diese Zeile in der Logdatei des Servers; den Pfad legt das Maven-Profil fest (`server.log`): Maven übergibt ihn als System-Property (`mvn verify`, Dev-Modus) und schreibt ihn in `src/test/resources/it.properties` – so findet ihn der Test auch aus der IDE. Der Test liest nur, was während des Tests dazukommt, und wartet mit Awaitility auf die Zeile, weil der Server sein Log asynchron schreibt. Der `TicketEventLoggerWeldTest` prüft den Logger ohne Server im CDI-Container (Weld) und fängt die Meldung mit der JUnit-Extension `CaptureOutput` ab. Unter Liberty steht die Zeile in `target/liberty/wlp/usr/servers/defaultServer/logs/messages.log` – die Konsole zeigt erst ab der Stufe AUDIT (`consoleLogLevel`), INFO nicht. Unter WildFly erscheint sie in der Konsole und in `target/server/standalone/log/server.log`.
+Jedes neue Ticket meldet der `TicketService` als Ereignis (`TicketCreatedEvent`); der `TicketEventLogger` schreibt es ins Log: `Ticket created: «Titel» («ID»)`. Der Integrationstest `TicketEventLoggerIT` sucht diese Zeile in der Logdatei des Servers; den Pfad legt das Maven-Profil fest (`server.log`): Maven übergibt ihn als System-Property (`mvn verify`, Dev-Modus) und schreibt ihn in `src/test/resources/it.properties` – so findet ihn der Test auch aus der IDE. `mvn verify` liest den Log des eigenen Servers (unter Liberty `servers/testServer/logs/messages.log`). Der Test liest nur, was während des Tests dazukommt, und wartet mit Awaitility auf die Zeile, weil der Server sein Log asynchron schreibt. Der `TicketEventLoggerWeldTest` prüft den Logger ohne Server im CDI-Container (Weld) und fängt die Meldung mit der JUnit-Extension `CaptureOutput` ab. Unter Liberty steht die Zeile in `target/liberty/wlp/usr/servers/defaultServer/logs/messages.log` – die Konsole zeigt erst ab der Stufe AUDIT (`consoleLogLevel`), INFO nicht. Unter WildFly erscheint sie in der Konsole und in `target/server/standalone/log/server.log`.
 
 ## Datenbank
 
-Die Daten liegen in einer H2-Datenbank als Datei unter `target/ticketdb`. Dev-Modus und `mvn verify` öffnen dieselbe Datei (`AUTO_SERVER=TRUE`), die Tests prüfen sie mit AssertJ-DB. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
+Die Daten liegen in einer H2-Datenbank als Datei unter `target/ticketdb`. Dev-Modus und Tests aus der IDE öffnen dieselbe Datei (`AUTO_SERVER=TRUE`), die Tests prüfen sie mit AssertJ-DB. `mvn verify` nimmt eine eigene Datei, `target/ticketdb-test`, und löscht sie vor jedem Lauf. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
 
 Ändert sich das Datenmodell (ein neues Feld), braucht es eine frische Datenbank: Die `persistence.xml` legt nur fehlende Tabellen an, keine fehlenden Spalten.
 

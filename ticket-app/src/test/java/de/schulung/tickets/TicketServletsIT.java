@@ -20,7 +20,7 @@ class TicketServletsIT {
 
   @BeforeAll
   static void setUp() {
-    RestAssured.baseURI = System.getProperty("app.url", "http://localhost:9080");
+    RestAssured.baseURI = TestServer.appUrl();
   }
 
   private static String uniqueTitle() {

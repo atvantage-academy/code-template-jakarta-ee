@@ -13,11 +13,17 @@
     <feature>mpConfig-3.1</feature>
   </featureManager>
 
-  <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
+  <!-- The ports: pom.xml sets them per server (bootstrapProperties) -
+       for dev mode and for the test server of mvn verify -->
+  <variable name="http.port" defaultValue="9080"/>
+  <variable name="https.port" defaultValue="9443"/>
+  <httpEndpoint id="defaultHttpEndpoint" host="*"
+                httpPort="${http.port}" httpsPort="${https.port}"/>
 
   <!-- The database: H2 as a file. The liberty-maven-plugin copies the driver to
-       jdbc/ (copyDependencies in pom.xml). pom.xml sets the URL (liberty.var.db.url).
-       AUTO_SERVER=TRUE lets a second JVM open the same file - the one of the tests. -->
+       jdbc/ (copyDependencies in pom.xml). pom.xml sets the URL per server
+       (bootstrapProperties). AUTO_SERVER=TRUE lets a second JVM open the same
+       file - the one of the tests. -->
   <variable name="db.url" defaultValue="jdbc:h2:file:${server.output.dir}/ticketdb;AUTO_SERVER=TRUE"/>
   <library id="h2Library">
     <fileset dir="${server.config.dir}/jdbc" includes="h2-*.jar"/>
