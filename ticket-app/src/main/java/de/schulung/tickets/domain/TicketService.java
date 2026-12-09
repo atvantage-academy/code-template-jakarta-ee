@@ -1,5 +1,6 @@
 package de.schulung.tickets.domain;
 
+import de.schulung.tickets.shared.interceptors.LogPerformance;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -16,6 +17,7 @@ import java.util.stream.Stream;
  * tickets are stored - and gets it injected, so a test can pass a mock.
  */
 @ApplicationScoped
+@LogPerformance
 public class TicketService {
 
   @Inject

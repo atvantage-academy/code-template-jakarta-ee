@@ -112,6 +112,8 @@ Was unter WildFly anders ist:
 
 Jedes neue Ticket meldet der `TicketService` als Ereignis (`TicketCreatedEvent`); der `TicketEventLogger` schreibt es ins Log: `Ticket created: «Titel» («ID»)`. Der Integrationstest `TicketEventLoggerIT` sucht diese Zeile in der Logdatei des Servers; den Pfad legt das Maven-Profil fest (`server.log`): Maven übergibt ihn als System-Property (`mvn verify`, Dev-Modus) und schreibt ihn in `src/test/resources/it.properties` – so findet ihn der Test auch aus der IDE. Der Test liest nur, was während des Tests dazukommt, und wartet mit Awaitility auf die Zeile, weil der Server sein Log asynchron schreibt. Der `TicketEventLoggerWeldTest` prüft den Logger ohne Server im CDI-Container (Weld) und fängt die Meldung mit der JUnit-Extension `CaptureOutput` ab. Unter Liberty steht die Zeile in `target/liberty/wlp/usr/servers/defaultServer/logs/messages.log` – die Konsole zeigt erst ab der Stufe AUDIT (`consoleLogLevel`), INFO nicht. Unter WildFly erscheint sie in der Konsole und in `target/server/standalone/log/server.log`.
 
+Die Laufzeit jeder Methode des `TicketService` schreibt der `LogPerformanceInterceptor` ins selbe Log: `TicketService.findAll took 2 ms`. Level und Meldung lassen sich an der Annotation einstellen, etwa `@LogPerformance(level = LogLevel.WARNING, message = "{1} needed {2} ms")` an einer Methode – die Platzhalter sind `{0}` (Klasse), `{1}` (Methode) und `{2}` (Millisekunden).
+
 ## Datenbank
 
 Die Daten liegen in einer H2-Datenbank als Datei unter `target/ticketdb`. Dev-Modus und `mvn verify` öffnen dieselbe Datei (`AUTO_SERVER=TRUE`), die Tests prüfen sie mit AssertJ-DB. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
