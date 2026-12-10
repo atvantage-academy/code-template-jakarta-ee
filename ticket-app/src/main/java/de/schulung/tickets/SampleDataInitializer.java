@@ -8,8 +8,7 @@ import jakarta.inject.Inject;
 import java.time.LocalDate;
 
 /**
- * Creates a few tickets when the application starts. The TicketService only manages the
- * tickets - where sample data comes from is not its business.
+ * Creates a few tickets when the application starts - but only into an empty database.
  */
 @ApplicationScoped
 public class SampleDataInitializer {
@@ -18,6 +17,9 @@ public class SampleDataInitializer {
   TicketService ticketService;
 
   void createSampleData(@Observes Startup event) {
+    if (ticketService.count() > 0) {
+      return;
+    }
     ticketService.create(new Ticket()
         .setTitle("Login schlägt mit Umlauten im Passwort fehl")
         .setDescription("Beim Passwort „Größe1!“ meldet der Login „ungültig“.")
@@ -27,7 +29,7 @@ public class SampleDataInitializer {
     ticketService.create(new Ticket()
         .setTitle("Export als CSV anbieten")
         .setDescription("Die Ticketliste soll sich als CSV herunterladen lassen.")
-        .setStatus(Ticket.Status.OPEN)
+        .setStatus(Ticket.Status.IN_PROGRESS)
         .setPriority(Ticket.Priority.MEDIUM));
     ticketService.create(new Ticket()
         .setTitle("Tippfehler auf der Startseite")

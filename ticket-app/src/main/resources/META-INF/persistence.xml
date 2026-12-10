@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+             version="3.2">
+
+  <persistence-unit name="ticketsUnit">
+    <!-- server.xml defines the data source under this JNDI name -->
+    <jta-data-source>jdbc/tickets</jta-data-source>
+    <!-- Validation happens in the TicketService, on create. JPA does not validate again
+         on save - otherwise an overdue ticket (due date in the past) could no longer be
+         changed. -->
+    <validation-mode>NONE</validation-mode>
+    <properties>
+      <!-- Create missing tables on startup; existing data is kept -->
+      <property name="jakarta.persistence.schema-generation.database.action" value="create"/>
+    </properties>
+  </persistence-unit>
+</persistence>

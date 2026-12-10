@@ -75,13 +75,17 @@ Baue das WAR samt Server und starte ihn im Vordergrund – **Strg+C** beendet ih
 mvn -Pwildfly package wildfly:run
 ```
 
-`mvn -Pwildfly package` baut auch das ausführbare JAR, mit WildFly statt Liberty. Starte es auf Port 9080:
+`mvn -Pwildfly package` baut auch das ausführbare JAR, mit WildFly statt Liberty. Starte es auf Port 9080 und mit der Datenbank unter `target/`:
 
 ```bash
-java -jar target/ticket-app.jar -Djboss.http.port=9080
+java -jar target/ticket-app.jar -Djboss.http.port=9080 -Ddb.path=./target/ticketdb
 ```
 
 Die Adressen sind dieselben wie bei Liberty (Port 9080). WildFly belegt zusätzlich Port 9990 für die Verwaltung.
+
+Was unter WildFly anders ist:
+
+- Die Datenquelle steht in `src/main/config/wildfly/tickets-ds.xml` statt in der `server.xml`.
 
 ## Adressen
 
@@ -89,3 +93,9 @@ Die Adressen sind dieselben wie bei Liberty (Port 9080). WildFly belegt zusätzl
 |---|---|
 | <http://localhost:9080/> | Startseite |
 | <http://localhost:9080/tickets> | Tickets als HTML (Servlets und JSP), Filter per `?status=` |
+
+## Datenbank
+
+Die Daten liegen in einer H2-Datenbank als Datei im Serververzeichnis unter `target/liberty/`. `mvn clean` löscht sie; beim nächsten Start legt die Anwendung Tabellen und Beispieldaten neu an.
+
+Ändert sich das Datenmodell (ein neues Feld), braucht es eine frische Datenbank: Die `persistence.xml` legt nur fehlende Tabellen an, keine fehlenden Spalten.
