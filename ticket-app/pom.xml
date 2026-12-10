@@ -20,6 +20,7 @@
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
     <rest-assured.version>7.0.0</rest-assured.version>
+    <assertj-db.version>3.0.2</assertj-db.version>
     <mockito.version>5.25.0</mockito.version>
 
     <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
@@ -31,6 +32,13 @@
     <wildfly-maven-plugin.version>6.2.1.Final</wildfly-maven-plugin.version>
     <!-- The version of WildFly that the wildfly-maven-plugin provisions -->
     <wildfly.version>42.0.1.Final</wildfly.version>
+
+    <!-- The H2 database lives under target/ - server and tests open it with the same
+         URL (db.url), Liberty as a variable in server.xml. An absolute path, because
+         server and tests run in different working directories. -->
+    <db.path>${project.build.directory}/ticketdb</db.path>
+    <db.url>jdbc:h2:file:${db.path};AUTO_SERVER=TRUE</db.url>
+    <liberty.var.db.url>${db.url}</liberty.var.db.url>
   </properties>
 
   <dependencyManagement>
@@ -111,6 +119,12 @@
       <artifactId>rest-assured</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-db</artifactId>
+      <version>${assertj-db.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -152,6 +166,7 @@
           <configuration>
             <systemPropertyVariables>
               <app.url>http://localhost:9080</app.url>
+              <db.url>${db.url}</db.url>
             </systemPropertyVariables>
           </configuration>
         </plugin>
@@ -277,8 +292,8 @@
                 <java-opts>
                   <!-- The same port as with Liberty -->
                   <java-opt>-Djboss.http.port=9080</java-opt>
-                  <!-- The database file (tickets-ds.xml) -->
-                  <java-opt>-Ddb.path=${project.build.directory}/ticketdb</java-opt>
+                  <!-- The database file (tickets-ds.xml), the same as for the tests -->
+                  <java-opt>-Ddb.url=${db.url}</java-opt>
                 </java-opts>
               </configuration>
             </plugin>
