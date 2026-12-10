@@ -23,6 +23,8 @@ public class ReadTicketsServlet extends HttpServlet {
 
   @Inject
   TicketService ticketService;
+  @Inject
+  TicketEnumMapper mapper;
 
   @Override
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -47,7 +49,7 @@ public class ReadTicketsServlet extends HttpServlet {
     } else if (statusParameter != null) {
       Ticket.Status status;
       try {
-        status = Ticket.Status.valueOf(statusParameter);
+        status = mapper.toStatus(statusParameter);
       } catch (IllegalArgumentException e) {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid status: " + statusParameter);
         return;
@@ -59,6 +61,8 @@ public class ReadTicketsServlet extends HttpServlet {
 
     // The servlet decides what to show, the JSP how to show it (Model 2).
     request.setAttribute("tickets", tickets);
+    request.setAttribute("statuses", mapper.statuses());
+    request.setAttribute("priorities", mapper.priorities());
     request
       .getRequestDispatcher("/WEB-INF/views/tickets.jsp")
       .forward(request, response);
