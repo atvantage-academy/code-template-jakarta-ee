@@ -8,6 +8,8 @@
     <feature>cdi-4.1</feature>
     <feature>validation-3.1</feature>
     <feature>persistence-3.2</feature>
+    <feature>restfulWS-4.0</feature>
+    <feature>jsonb-3.0</feature>
   </featureManager>
 
   <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
@@ -23,6 +25,15 @@
     <jdbcDriver libraryRef="h2Library"/>
     <properties URL="${db.url}" user="sa" password=""/>
   </dataSource>
+
+  <!-- CORS: the frontend (vorlagen/frontend, started with jwebserver on port 8000) runs
+       under a different origin and may call the API. -->
+  <cors domain="/api"
+        allowedOrigins="http://localhost:8000"
+        allowedMethods="GET, POST, PATCH, DELETE, OPTIONS"
+        allowedHeaders="Accept, Content-Type"
+        exposeHeaders="Location"
+        maxAge="3600"/>
 
   <!-- The application at http://localhost:9080/ -->
   <webApplication location="ticket-app.war" contextRoot="/"/>

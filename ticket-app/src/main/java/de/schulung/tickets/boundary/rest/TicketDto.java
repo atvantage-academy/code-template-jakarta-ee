@@ -1,0 +1,94 @@
+package de.schulung.tickets.boundary.rest;
+
+import de.schulung.tickets.domain.Ticket;
+import jakarta.json.bind.annotation.JsonbTransient;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+/**
+ * A ticket of the REST API (schema Ticket in
+ * vorlagen/openapi.yaml), for reading and for creating.
+ * id, status and createdAt are read-only: the server sets
+ * them. @JsonbTransient on the setter ignores them when
+ * reading JSON - a client cannot send them - but still
+ * writes them into the response. The rules repeat those
+ * of the domain model - for now.
+ */
+public class TicketDto {
+
+  private UUID id;
+  @NotBlank
+  @Size(min = 3, max = 100)
+  private String title;
+  @Size(max = 1000)
+  private String description;
+  private Ticket.Status status;
+  private Ticket.Priority priority;
+  @FutureOrPresent
+  private LocalDate dueDate;
+  private LocalDateTime createdAt;
+
+  public UUID getId() {
+    return id;
+  }
+
+  @JsonbTransient
+  public void setId(UUID id) {
+    this.id = id;
+  }
+
+  public String getTitle() {
+    return title;
+  }
+
+  public void setTitle(String title) {
+    this.title = title;
+  }
+
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
+  }
+
+  public Ticket.Status getStatus() {
+    return status;
+  }
+
+  @JsonbTransient
+  public void setStatus(Ticket.Status status) {
+    this.status = status;
+  }
+
+  public Ticket.Priority getPriority() {
+    return priority;
+  }
+
+  public void setPriority(Ticket.Priority priority) {
+    this.priority = priority;
+  }
+
+  public LocalDate getDueDate() {
+    return dueDate;
+  }
+
+  public void setDueDate(LocalDate dueDate) {
+    this.dueDate = dueDate;
+  }
+
+  public LocalDateTime getCreatedAt() {
+    return createdAt;
+  }
+
+  @JsonbTransient
+  public void setCreatedAt(LocalDateTime createdAt) {
+    this.createdAt = createdAt;
+  }
+}
