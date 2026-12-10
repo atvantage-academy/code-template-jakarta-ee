@@ -134,6 +134,7 @@
                 <layers>
                   <layer>web-server</layer>
                   <layer>cdi</layer>
+                  <layer>bean-validation</layer>
                   <layer>management</layer>
                 </layers>
                 <!-- As ROOT.war, the application lives under / - like contextRoot="/" in Liberty -->
