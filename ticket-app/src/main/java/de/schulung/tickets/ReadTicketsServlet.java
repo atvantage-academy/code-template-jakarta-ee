@@ -1,5 +1,6 @@
 package de.schulung.tickets;
 
+import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -18,7 +19,8 @@ import java.util.UUID;
 @WebServlet("/tickets")
 public class ReadTicketsServlet extends HttpServlet {
 
-  private final TicketService ticketService = TicketService.getInstance();
+  @Inject
+  TicketService ticketService;
 
   @Override
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

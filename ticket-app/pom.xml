@@ -133,6 +133,7 @@
                      server.xml; Maven controls the server through management -->
                 <layers>
                   <layer>web-server</layer>
+                  <layer>cdi</layer>
                   <layer>management</layer>
                 </layers>
                 <!-- As ROOT.war, the application lives under / - like contextRoot="/" in Liberty -->
