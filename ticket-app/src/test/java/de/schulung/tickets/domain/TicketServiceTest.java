@@ -1,91 +1,68 @@
 package de.schulung.tickets.domain;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.TypedQuery;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.List;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * A unit test of the TicketService: no server, no database.
- * Mockito replaces the EntityManager and sets it into the
- * field of the service (@InjectMocks).
+ * A unit test of the domain - without server, without database. Simple because
+ * TicketService depends on the interface TicketSink: one mock instead of a chain of
+ * mocks for every query of the EntityManager.
  */
 @ExtendWith(MockitoExtension.class)
 class TicketServiceTest {
 
   @Mock
-  EntityManager entityManager;
+  TicketSink sink;
 
   @InjectMocks
   TicketService service;
 
   @Test
-  void createSetsCreationTimeAndPersists() {
+  void createSetsCreationTimeAndSaves() {
     Ticket ticket = new Ticket();
+    when(sink.save(any()))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
-    // @Valid and @Transactional do nothing here:
-    // there is no container to act on them.
+    LocalDateTime before = LocalDateTime.now();
     Ticket created = service.create(ticket);
 
     assertThat(created.getCreatedAt())
-        .isNotNull();
-    verify(entityManager).persist(ticket);
+        .isNotNull()
+        .isAfterOrEqualTo(before);
+    verify(sink).save(ticket);
   }
 
   @Test
-  void findByIdIsEmptyForUnknownTicket() {
-    // The mock would return null anyway - stating it
-    // makes the test read like the requirement.
+  void findByIdAsksTheSink() {
     UUID id = UUID.randomUUID();
-    when(entityManager.find(Ticket.class, id))
-        .thenReturn(null);
+    Ticket ticket = new Ticket();
+    when(sink.findById(id))
+        .thenReturn(Optional.of(ticket));
 
     assertThat(service.findById(id))
-        .isEmpty();
+        .containsSame(ticket);
   }
 
   @Test
-  void findAllReturnsTheTicketsOfTheQuery() {
-    // A query is a chain of calls -
-    // every link needs its own mock.
-    TypedQuery<Ticket> query = mock();
-    when(entityManager.createQuery(
-        anyString(),
-        eq(Ticket.class)))
-        .thenReturn(query);
-    when(query.getResultList())
-        .thenReturn(List.of(new Ticket()));
+  void findByStatusAsksTheSink() {
+    Ticket ticket = new Ticket();
+    when(sink.findByStatus(Ticket.Status.OPEN))
+        .thenReturn(Stream.of(ticket));
 
-    assertThat(service.findAll())
-        .hasSize(1);
-  }
-
-  @Test
-  void findByStatusPassesTheStatus() {
-    TypedQuery<Ticket> query = mock();
-    when(entityManager.createQuery(
-        anyString(),
-        eq(Ticket.class)))
-        .thenReturn(query);
-    when(query.setParameter(anyString(), any()))
-        .thenReturn(query);
-
-    service.findByStatus(Ticket.Status.DONE);
-
-    verify(query).setParameter("status", Ticket.Status.DONE);
+    assertThat(service.findByStatus(Ticket.Status.OPEN))
+        .containsExactly(ticket);
   }
 }

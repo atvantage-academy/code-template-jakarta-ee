@@ -1,9 +1,8 @@
 /**
- * The persistence layer - still empty.
+ * The persistence layer: it implements the interface {@code TicketSink} of the domain with
+ * Jakarta Persistence. The domain no longer depends on it - the arrow points inwards now.
  * <p>
- * OPEN PROBLEM: The domain still accesses the database itself. {@code TicketService} uses the
- * {@code EntityManager}, and {@code Ticket} carries the JPA annotations. The core of the onion
- * therefore depends on a technology of the outer ring - the arrow points the wrong way.
- * The next step (dependency inversion) turns it around.
+ * OPEN PROBLEM: {@code Ticket} in the domain still carries the JPA annotations. A change to
+ * the table would change the domain model. The next step gives each layer its own model.
  */
 package de.schulung.tickets.persistence;
