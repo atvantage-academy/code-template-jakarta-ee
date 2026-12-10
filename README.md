@@ -28,8 +28,9 @@ außerdem gebaut und getestet (`.github/workflows/build.yml`, `mvn verify`).
 
 Die Versionsauswahl der Seiten ordnet die Lösungen nach der Reihenfolge der Übungen im Kurs,
 nicht nach der Nummer des Pull Requests. Dafür beginnt der Titel jedes Pull Requests mit dem
-Index der Übung in eckigen Klammern – der Nummer ihres Ordners im Konzept, etwa
-`[15] Lösung: …` für `15-onion-dependency-inversion`. In der Auswahl erscheint der Index nicht.
+Index der Übung in eckigen Klammern – ihrer Stelle in der Reihenfolge der Module des Kurses
+(`training.yml` im Konzept), etwa `[15] Lösung: …` für den Test im CDI-Container, der direkt
+auf Onion Architecture 3/3 folgt. In der Auswahl erscheint der Index nicht.
 
 ## Ein Projekt, das mitwächst
 
@@ -81,11 +82,12 @@ REST Client und Fault Tolerance bringen einen zweiten Dienst mit, `users-service
 
 ## Vorlagen
 
-Unter [`vorlagen/`](vorlagen/) liegt, was die Übungen vorgeben:
+Die Vorlagen der REST-Übung liegen nicht auf `main`: Sie kommen erst mit der Musterlösung
+`loesung/rest` in den Ordner `vorlagen/`.
 
-- [`openapi.yaml`](vorlagen/openapi.yaml) – die REST-Schnittstelle der Ticket-App (API-first).
-- [`frontend/`](vorlagen/frontend/) – ein statisches Frontend (HTML, CSS, JavaScript), das die
-  API anspricht. Starte es mit dem Webserver des JDK:
+- `vorlagen/openapi.yaml` – die REST-Schnittstelle der Ticket-App (API-first).
+- `vorlagen/frontend/` – ein statisches Frontend (HTML, CSS, JavaScript), das die API
+  anspricht. Starte es mit dem Webserver des JDK:
 
   ```bash
   jwebserver -d "$(pwd)/vorlagen/frontend" -p 8000

@@ -310,7 +310,7 @@ def main_version(source: Source) -> Version:
   return Version(
     label="Aktueller Stand",
     title="Musterlösungen Jakarta EE und MicroProfile",
-    intro="Startstand auf main – noch ohne Code, nur mit den Vorlagen. Die Musterlösungen stehen in der "
+    intro="Startstand auf main – noch ohne Code. Die Musterlösungen stehen in der "
           "Versionsauswahl, je Übung eine.",
     url=site_base(),
     destination=SITE,
