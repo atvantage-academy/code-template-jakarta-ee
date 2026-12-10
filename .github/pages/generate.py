@@ -6,6 +6,7 @@ import hashlib
 import html
 import json
 import os
+import re
 import shutil
 import subprocess
 import urllib.request
@@ -76,6 +77,9 @@ JAVA_SOURCE_ROOTS = ("src/main/java", "src/test/java")
 # Draft-PR gegen main; nur diese PRs erscheinen auf der Seite. Baut eine Lösung
 # auf einer anderen auf, zielt ihr PR auf deren Branch (loesung/…).
 SOLUTION_BRANCH_PREFIX = "loesung/"
+# Index der Übung im Konzept, vorn im Titel des PR: "[15] Lösung: …". Er bestimmt die
+# Reihenfolge der Versionsauswahl und wird dort nicht angezeigt.
+EXERCISE_INDEX = re.compile(r"^\[(\d+)\]\s*")
 
 LOCAL_PR_ID = "lokal"
 STATUS_LABELS = {"A": "hinzugefügt", "M": "geändert", "D": "gelöscht"}
@@ -633,7 +637,10 @@ def render_sidebar(version: Version, versions: list[Version]) -> str:
 
 
 def load_prs() -> list[dict]:
-  """Die Musterlösungen: offene PRs aus loesung/…, in der Reihenfolge ihrer Nummern.
+  """Die Musterlösungen: offene PRs aus loesung/…, in der Reihenfolge der Übungen.
+
+  Den Index der Übung trägt der Titel des PR vorn in eckigen Klammern ("[15] Lösung: …");
+  PRs ohne Index stehen danach, nach ihrer Nummer.
 
   Gemergte PRs sind in diesem Repo Änderungen am Startstand, keine Lösungen –
   sie erscheinen nicht.
@@ -665,9 +672,12 @@ def load_prs() -> list[dict]:
       print(f"PR #{item['number']}: Commit {sha} fehlt lokal, PR wird übersprungen.")
       continue
 
+    title = item.get("title", "")
+    index = EXERCISE_INDEX.match(title)
     target.append({
       "number": int(item["number"]),
-      "title": item.get("title", ""),
+      "index": int(index.group(1)) if index else None,
+      "title": title[index.end():] if index else title,
       "state": state,
       "sha": sha,
       "mergedAt": item.get("mergedAt") or "",
@@ -676,7 +686,7 @@ def load_prs() -> list[dict]:
       "baseBranch": item.get("baseRefName", ""),
     })
 
-  open_prs.sort(key=lambda pr: pr["number"])
+  open_prs.sort(key=lambda pr: (pr["index"] is None, pr["index"] or 0, pr["number"]))
   merged_prs.sort(key=lambda pr: pr["mergedAt"], reverse=True)
   return open_prs + merged_prs
 

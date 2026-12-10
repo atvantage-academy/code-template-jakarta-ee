@@ -26,6 +26,11 @@ von Hand mit `gh workflow run pages.yml`. Die lokale Vorschau beschreibt
 [`.github/pages/README-local.md`](.github/pages/README-local.md). Jeder Pull Request wird
 außerdem gebaut und getestet (`.github/workflows/build.yml`, `mvn verify`).
 
+Die Versionsauswahl der Seiten ordnet die Lösungen nach der Reihenfolge der Übungen im Kurs,
+nicht nach der Nummer des Pull Requests. Dafür beginnt der Titel jedes Pull Requests mit dem
+Index der Übung in eckigen Klammern – der Nummer ihres Ordners im Konzept, etwa
+`[15] Lösung: …` für `15-onion-dependency-inversion`. In der Auswahl erscheint der Index nicht.
+
 ## Ein Projekt, das mitwächst
 
 Die **Ticket-App** – Tickets wie bei GitHub Issues, nur abgespeckt – liegt in `ticket-app/`
