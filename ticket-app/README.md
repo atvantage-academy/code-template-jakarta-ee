@@ -1,0 +1,90 @@
+# Ticket-App
+
+Die Ticket-App der Schulung „Jakarta EE und MicroProfile mit Open Liberty“ – Tickets wie bei
+GitHub Issues, nur schlanker – im Stand nach dieser Übung. Sie läuft auf Open Liberty und wird
+mit Maven gebaut.
+
+## Voraussetzungen
+
+- JDK 21
+- ein installiertes Maven 3.9 oder neuer – bewusst ohne Wrapper (`mvnw`)
+- Port 9080 frei (unter WildFly zusätzlich 9990)
+- keine Container: Docker oder Podman braucht die Anwendung nicht
+
+Alle Befehle laufen im Ordner `ticket-app/`.
+
+## Bauen
+
+Baue das WAR (`target/ticket-app.war`):
+
+```bash
+mvn package
+```
+
+## Im Dev-Modus starten
+
+Starte die Anwendung im Dev-Modus – Änderungen an Code und Konfiguration übernimmt Liberty sofort, ohne Neustart:
+
+```bash
+mvn liberty:dev
+```
+
+Die Anwendung läuft unter <http://localhost:9080/>. **q** beendet den Dev-Modus.
+
+## Nach dem Bauen starten
+
+Baue zuerst das WAR (siehe oben) und starte den Server danach im Vordergrund – **Strg+C** beendet ihn:
+
+```bash
+mvn liberty:run
+```
+
+Im Hintergrund geht es auch; so startest Du ihn:
+
+```bash
+mvn liberty:start
+```
+
+Und so stoppst Du ihn wieder:
+
+```bash
+mvn liberty:stop
+```
+
+## Als ausführbares JAR starten
+
+`mvn package` baut neben dem WAR auch `target/ticket-app.jar`: Server, Konfiguration und Anwendung in einer Datei. Starte es – **Strg+C** beendet es:
+
+```bash
+java -jar target/ticket-app.jar
+```
+
+## Mit WildFly statt Liberty
+
+Die Anwendung läuft genauso auf WildFly. Das Profil `wildfly` der `pom.xml` stellt den Server aus den Layern zusammen, die die Anwendung braucht – ohne `-P` gilt das Profil `liberty`.
+
+Starte die Anwendung im Dev-Modus:
+
+```bash
+mvn -Pwildfly wildfly:dev
+```
+
+Baue das WAR samt Server und starte ihn im Vordergrund – **Strg+C** beendet ihn:
+
+```bash
+mvn -Pwildfly package wildfly:run
+```
+
+`mvn -Pwildfly package` baut auch das ausführbare JAR, mit WildFly statt Liberty. Starte es auf Port 9080:
+
+```bash
+java -jar target/ticket-app.jar -Djboss.http.port=9080
+```
+
+Die Adressen sind dieselben wie bei Liberty (Port 9080). WildFly belegt zusätzlich Port 9990 für die Verwaltung.
+
+## Adressen
+
+| Adresse | Was |
+|---|---|
+| <http://localhost:9080/> | Startseite |
