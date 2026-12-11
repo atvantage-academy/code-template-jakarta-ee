@@ -100,6 +100,7 @@ Was unter WildFly anders ist:
 - Die Datenquelle steht in `src/main/config/wildfly/tickets-ds.xml` statt in der `server.xml`.
 - CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
 - Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
+- Telemetry schalten die `otel.*`-Werte unter `<java-opts>` in der `pom.xml` ein – statt der `bootstrap.properties`. Die Spans stehen in `target/server/standalone/log/server.log`.
 
 ## Adressen
 
@@ -138,3 +139,7 @@ TICKETS_DEFAULT_PRIORITY=HIGH
 ```
 
 Die Integrationstests erwarten die Vorgabe `MEDIUM` – nimm die Zeile vor `mvn verify` wieder heraus.
+
+## Telemetry
+
+Traces und Metriken gehen auf die Konsole des Servers (`bootstrap.properties`). Im Dev-Modus siehst Du sie direkt, sonst in `target/liberty/wlp/usr/servers/defaultServer/logs/messages.log`.
