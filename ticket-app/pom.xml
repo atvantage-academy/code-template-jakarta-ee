@@ -18,6 +18,7 @@
     <jakarta.servlet.jsp.jstl.version>3.0.1</jakarta.servlet.jsp.jstl.version>
     <h2.version>2.5.252</h2.version>
     <microprofile-config-api.version>3.1</microprofile-config-api.version>
+    <microprofile-health-api.version>4.0.1</microprofile-health-api.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
     <rest-assured.version>7.0.0</rest-assured.version>
@@ -100,6 +101,12 @@
       <groupId>org.eclipse.microprofile.config</groupId>
       <artifactId>microprofile-config-api</artifactId>
       <version>${microprofile-config-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.microprofile.health</groupId>
+      <artifactId>microprofile-health-api</artifactId>
+      <version>${microprofile-health-api.version}</version>
       <scope>provided</scope>
     </dependency>
     <!-- The JDBC driver belongs in the server, not in the WAR (see copyDependencies) -->
@@ -220,6 +227,7 @@
           <configuration>
             <systemPropertyVariables>
               <app.url>http://localhost:9080</app.url>
+              <health.url>${health.url}</health.url>
               <db.url>${db.url}</db.url>
               <!-- The log file of the server, per profile (the IDE
                    reads it from it.properties) -->
@@ -256,6 +264,7 @@
       <properties>
         <!-- Where Liberty logs (TicketEventLoggerIT) -->
         <server.log>${project.build.directory}/liberty/wlp/usr/servers/defaultServer/logs/messages.log</server.log>
+        <health.url>http://localhost:9080</health.url>
       </properties>
       <build>
         <pluginManagement>
@@ -327,6 +336,8 @@
       <properties>
         <!-- Where WildFly logs (TicketEventLoggerIT) -->
         <server.log>${project.build.directory}/server/standalone/log/server.log</server.log>
+        <!-- WildFly zeigt Health am Verwaltungsport -->
+        <health.url>http://localhost:9990</health.url>
       </properties>
       <build>
         <pluginManagement>
@@ -350,6 +361,7 @@
                   <layer>jaxrs</layer>
                   <layer>jsonb</layer>
                   <layer>microprofile-config</layer>
+                  <layer>microprofile-health</layer>
                   <layer>h2-driver</layer>
                   <layer>management</layer>
                 </layers>
