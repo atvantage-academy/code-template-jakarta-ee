@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MicroProfile JWT under WildFly: there, @RolesAllowed alone only checks the role - without
+     a token, the answer would be 403 instead of 401. This constraint makes the servlet
+     container require a token; it mirrors @RolesAllowed("agent") on TicketsResource. The
+     wildfly profile puts the file into WEB-INF/. -->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+         version="6.1">
+
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Tickets anlegen</web-resource-name>
+      <url-pattern>/api/tickets</url-pattern>
+      <http-method>POST</http-method>
+    </web-resource-collection>
+    <auth-constraint>
+      <role-name>agent</role-name>
+    </auth-constraint>
+  </security-constraint>
+
+  <login-config>
+    <auth-method>MP-JWT</auth-method>
+  </login-config>
+
+  <security-role>
+    <role-name>agent</role-name>
+  </security-role>
+
+</web-app>

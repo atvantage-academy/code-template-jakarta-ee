@@ -2,6 +2,8 @@ package de.schulung.tickets.boundary.rest;
 
 import de.schulung.tickets.domain.Ticket;
 import de.schulung.tickets.domain.TicketService;
+import jakarta.annotation.security.PermitAll;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -39,7 +41,9 @@ public class TicketsResource {
   @Inject
   TicketDtoMapper mapper;
 
+  // Reading is open to everyone; creating requires the role "agent".
   @GET
+  @PermitAll
   public List<TicketDto> findTickets(@QueryParam("status") String status) {
     Stream<Ticket> tickets = status == null
         ? ticketService.findAll()
@@ -51,6 +55,7 @@ public class TicketsResource {
 
   @GET
   @Path("{id}")
+  @PermitAll
   public TicketDto findTicketById(@PathParam("id") UUID id) {
     return ticketService.findById(id)
         .map(mapper::toDto)
@@ -60,6 +65,7 @@ public class TicketsResource {
   // @Valid: Jakarta REST validates the body before the method runs; a violation becomes a
   // ConstraintViolationException, which ConstraintViolationExceptionMapper turns into 400.
   @POST
+  @RolesAllowed("agent")
   @Consumes(MediaType.APPLICATION_JSON)
   public Response createTicket(@Valid @NotNull TicketDto ticket, @Context UriInfo uriInfo) {
     Ticket created = ticketService.create(mapper.toDomain(ticket));
