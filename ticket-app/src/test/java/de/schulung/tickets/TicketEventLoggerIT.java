@@ -11,7 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Properties;
 import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
@@ -31,16 +30,15 @@ import static org.awaitility.Awaitility.await;
  *
  * <p>Where that file lies depends on the server - and the
  * server is configured by Maven: each profile sets the
- * path (server.log). Maven passes it as a system property
- * (mvn verify, dev mode) and writes it into it.properties
- * (tests started from the IDE).
+ * path (server.log). TestServer reads it like the address
+ * of the server: from a system property (mvn verify), or
+ * from it.properties (dev mode, IDE).
  */
 class TicketEventLoggerIT {
 
   @BeforeAll
   static void setUp() {
-    RestAssured.baseURI = System
-        .getProperty("app.url", "http://localhost:9080");
+    RestAssured.baseURI = TestServer.appUrl();
   }
 
   @Test
@@ -78,17 +76,9 @@ class TicketEventLoggerIT {
             .contains(line));
   }
 
-  // The log file of the server: the system property wins
-  // over it.properties.
-  private static Path serverLog() throws IOException {
-    Properties defaults = new Properties();
-    try (InputStream in = TicketEventLoggerIT.class
-        .getResourceAsStream("/it.properties")) {
-      defaults.load(in);
-    }
-    return Path.of(System.getProperty(
-        "server.log",
-        defaults.getProperty("server.log")));
+  // The log file of the server.
+  private static Path serverLog() {
+    return Path.of(TestServer.serverLog());
   }
 
   // What the log got after the given position. If the

@@ -32,6 +32,7 @@
     <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
     <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
     <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
+    <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
     <!-- The version of Open Liberty that the liberty-maven-plugin downloads -->
     <liberty.runtime.version>26.0.0.11</liberty.runtime.version>
     <wildfly-maven-plugin.version>6.2.1.Final</wildfly-maven-plugin.version>
@@ -43,7 +44,16 @@
          server and tests run in different working directories. -->
     <db.path>${project.build.directory}/ticketdb</db.path>
     <db.url>jdbc:h2:file:${db.path};AUTO_SERVER=TRUE</db.url>
-    <liberty.var.db.url>${db.url}</liberty.var.db.url>
+    <!-- The server for manual tests and dev mode -->
+    <http.port>9080</http.port>
+    <https.port>9443</https.port>
+    <!-- The server for mvn verify: its own ports and its own database, so that
+         it does not touch the server of dev mode and runs next to it -->
+    <test.http.port>9180</test.http.port>
+    <test.https.port>9543</test.https.port>
+    <test.management.port>10090</test.management.port>
+    <test.db.path>${project.build.directory}/ticketdb-test</test.db.path>
+    <test.db.url>jdbc:h2:file:${test.db.path};AUTO_SERVER=TRUE</test.db.url>
   </properties>
 
   <dependencyManagement>
@@ -175,8 +185,9 @@
 
   <build>
     <finalName>ticket-app</finalName>
-    <!-- it.properties gets the path of the server log from the
-         profile (server.log) - for tests started from the IDE -->
+    <!-- it.properties gets the addresses of the dev mode server and
+         the path of its log from the properties above - for the IDE
+         and for dev mode -->
     <testResources>
       <testResource>
         <directory>src/test/resources</directory>
@@ -217,15 +228,11 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-failsafe-plugin</artifactId>
           <version>${maven-failsafe-plugin.version}</version>
-          <configuration>
-            <systemPropertyVariables>
-              <app.url>http://localhost:9080</app.url>
-              <db.url>${db.url}</db.url>
-              <!-- The log file of the server, per profile (the IDE
-                   reads it from it.properties) -->
-              <server.log>${server.log}</server.log>
-            </systemPropertyVariables>
-          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>${maven-clean-plugin.version}</version>
         </plugin>
       </plugins>
     </pluginManagement>
@@ -235,11 +242,56 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-failsafe-plugin</artifactId>
         <executions>
+          <!-- Liberty's dev mode takes the configuration of the first
+               execution with the goal integration-test. This one is bound
+               to no phase: dev mode tests against its own server, with the
+               addresses from it.properties - like the IDE. -->
           <execution>
+            <id>dev-mode</id>
+            <phase>none</phase>
+            <goals>
+              <goal>integration-test</goal>
+            </goals>
+          </execution>
+          <!-- mvn verify: the tests against the test server -->
+          <execution>
+            <id>test-server</id>
             <goals>
               <goal>integration-test</goal>
               <goal>verify</goal>
             </goals>
+            <configuration>
+              <systemPropertyVariables>
+                <app.url>http://localhost:${test.http.port}</app.url>
+                <db.url>${test.db.url}</db.url>
+                <server.log>${test.server.log}</server.log>
+              </systemPropertyVariables>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- mvn verify: a fresh database for the test server on every run -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>delete-test-db</id>
+            <phase>pre-integration-test</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+            <configuration>
+              <excludeDefaultDirectories>true</excludeDefaultDirectories>
+              <filesets>
+                <fileset>
+                  <directory>${project.build.directory}</directory>
+                  <includes>
+                    <include>ticketdb-test.*</include>
+                  </includes>
+                </fileset>
+              </filesets>
+            </configuration>
           </execution>
         </executions>
       </plugin>
@@ -256,6 +308,7 @@
       <properties>
         <!-- Where Liberty logs (TicketEventLoggerIT) -->
         <server.log>${project.build.directory}/liberty/wlp/usr/servers/defaultServer/logs/messages.log</server.log>
+        <test.server.log>${project.build.directory}/liberty/wlp/usr/servers/testServer/logs/messages.log</test.server.log>
       </properties>
       <build>
         <pluginManagement>
@@ -268,6 +321,12 @@
                 <configDirectory>src/main/config/liberty</configDirectory>
                 <!-- liberty:package builds an executable JAR: server, configuration, application -->
                 <include>runnable</include>
+                <!-- The variables of server.xml for the server of dev mode -->
+                <bootstrapProperties>
+                  <http.port>${http.port}</http.port>
+                  <https.port>${https.port}</https.port>
+                  <db.url>${db.url}</db.url>
+                </bootstrapProperties>
                 <!-- Copies the H2 driver into the server, to ${server.config.dir}/jdbc -->
                 <copyDependencies>
                   <location>jdbc</location>
@@ -298,7 +357,9 @@
                   <goal>package</goal>
                 </goals>
               </execution>
-              <!-- mvn verify: start the server before the integration tests, stop it afterwards -->
+              <!-- mvn verify: start a server of its own before the integration
+                   tests, stop it afterwards. Dev mode takes the first execution
+                   of each goal - runnable-jar, not this one. -->
               <execution>
                 <id>start-server</id>
                 <phase>pre-integration-test</phase>
@@ -308,6 +369,14 @@
                   <goal>deploy</goal>
                   <goal>start</goal>
                 </goals>
+                <configuration>
+                  <serverName>testServer</serverName>
+                  <bootstrapProperties>
+                    <http.port>${test.http.port}</http.port>
+                    <https.port>${test.https.port}</https.port>
+                    <db.url>${test.db.url}</db.url>
+                  </bootstrapProperties>
+                </configuration>
               </execution>
               <execution>
                 <id>stop-server</id>
@@ -315,6 +384,9 @@
                 <goals>
                   <goal>stop</goal>
                 </goals>
+                <configuration>
+                  <serverName>testServer</serverName>
+                </configuration>
               </execution>
             </executions>
           </plugin>
@@ -327,6 +399,8 @@
       <properties>
         <!-- Where WildFly logs (TicketEventLoggerIT) -->
         <server.log>${project.build.directory}/server/standalone/log/server.log</server.log>
+        <!-- The test server runs from the same directory -->
+        <test.server.log>${server.log}</test.server.log>
       </properties>
       <build>
         <pluginManagement>
@@ -359,7 +433,7 @@
                 <jboss-home>${project.build.directory}/server</jboss-home>
                 <java-opts>
                   <!-- The same port as with Liberty -->
-                  <java-opt>-Djboss.http.port=9080</java-opt>
+                  <java-opt>-Djboss.http.port=${http.port}</java-opt>
                   <!-- The database file (tickets-ds.xml), the same as for the tests -->
                   <java-opt>-Ddb.url=${db.url}</java-opt>
                 </java-opts>
@@ -409,6 +483,18 @@
                 <goals>
                   <goal>start</goal>
                 </goals>
+                <configuration>
+                  <!-- Maven controls the test server through this port -->
+                  <port>${test.management.port}</port>
+                  <!-- Replaces the java-opts above: the ports and the
+                       database of the test server -->
+                  <java-opts combine.self="override">
+                    <java-opt>-Djboss.http.port=${test.http.port}</java-opt>
+                    <java-opt>-Djboss.https.port=${test.https.port}</java-opt>
+                    <java-opt>-Djboss.management.http.port=${test.management.port}</java-opt>
+                    <java-opt>-Ddb.url=${test.db.url}</java-opt>
+                  </java-opts>
+                </configuration>
               </execution>
               <execution>
                 <id>stop-server</id>
@@ -416,6 +502,9 @@
                 <goals>
                   <goal>shutdown</goal>
                 </goals>
+                <configuration>
+                  <port>${test.management.port}</port>
+                </configuration>
               </execution>
             </executions>
           </plugin>
