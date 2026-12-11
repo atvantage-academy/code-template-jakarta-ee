@@ -65,4 +65,12 @@ public class JpaTicketSink implements TicketSink {
     // The database assigns the id - hand it back to the domain.
     return mapper.toDomain(entity);
   }
+
+  @Override
+  @Transactional
+  public Ticket update(Ticket ticket) {
+    // merge copies the state onto the managed entity with this id.
+    TicketEntity entity = entityManager.merge(mapper.toEntity(ticket));
+    return mapper.toDomain(entity);
+  }
 }

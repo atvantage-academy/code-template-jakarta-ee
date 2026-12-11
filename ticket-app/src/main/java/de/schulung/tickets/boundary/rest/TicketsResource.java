@@ -10,6 +10,7 @@ import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -69,6 +70,15 @@ public class TicketsResource {
     return Response.created(location)
         .entity(mapper.toDto(created))
         .build();
+  }
+
+  @PATCH
+  @Path("{id}")
+  @Consumes(MediaType.APPLICATION_JSON)
+  public TicketDto changeTicketStatus(@PathParam("id") UUID id, @Valid @NotNull StatusChangeDto change) {
+    return ticketService.changeStatus(id, change.status())
+        .map(mapper::toDto)
+        .orElseThrow(NotFoundException::new);
   }
 
   // A @QueryParam of type Ticket.Status would answer an unknown value with 404 -
