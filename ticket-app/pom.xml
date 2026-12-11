@@ -21,6 +21,7 @@
     <assertj.version>3.27.7</assertj.version>
     <rest-assured.version>7.0.0</rest-assured.version>
     <assertj-db.version>3.0.2</assertj-db.version>
+    <awaitility.version>4.4.0</awaitility.version>
     <mockito.version>5.25.0</mockito.version>
     <weld-junit5.version>5.0.3.Final</weld-junit5.version>
     <hibernate-validator.version>9.1.6.Final</hibernate-validator.version>
@@ -155,10 +156,25 @@
       <version>${assertj-db.version}</version>
       <scope>test</scope>
     </dependency>
+    <!-- Waits in tests for what happens later, such as a log line -->
+    <dependency>
+      <groupId>org.awaitility</groupId>
+      <artifactId>awaitility</artifactId>
+      <version>${awaitility.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
     <finalName>ticket-app</finalName>
+    <!-- it.properties gets the path of the server log from the
+         profile (server.log) - for tests started from the IDE -->
+    <testResources>
+      <testResource>
+        <directory>src/test/resources</directory>
+        <filtering>true</filtering>
+      </testResource>
+    </testResources>
     <pluginManagement>
       <plugins>
         <plugin>
@@ -197,6 +213,9 @@
             <systemPropertyVariables>
               <app.url>http://localhost:9080</app.url>
               <db.url>${db.url}</db.url>
+              <!-- The log file of the server, per profile (the IDE
+                   reads it from it.properties) -->
+              <server.log>${server.log}</server.log>
             </systemPropertyVariables>
           </configuration>
         </plugin>
@@ -226,6 +245,10 @@
       <activation>
         <activeByDefault>true</activeByDefault>
       </activation>
+      <properties>
+        <!-- Where Liberty logs (TicketEventLoggerIT) -->
+        <server.log>${project.build.directory}/liberty/wlp/usr/servers/defaultServer/logs/messages.log</server.log>
+      </properties>
       <build>
         <pluginManagement>
           <plugins>
@@ -293,6 +316,10 @@
     <!-- WildFly: with -Pwildfly -->
     <profile>
       <id>wildfly</id>
+      <properties>
+        <!-- Where WildFly logs (TicketEventLoggerIT) -->
+        <server.log>${project.build.directory}/server/standalone/log/server.log</server.log>
+      </properties>
       <build>
         <pluginManagement>
           <plugins>

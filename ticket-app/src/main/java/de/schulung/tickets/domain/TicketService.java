@@ -1,6 +1,7 @@
 package de.schulung.tickets.domain;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -19,6 +20,10 @@ public class TicketService {
 
   @Inject
   TicketSink sink;
+
+  // Announces new tickets; who observes them, the service does not know.
+  @Inject
+  Event<TicketCreatedEvent> ticketCreated;
 
   public Stream<Ticket> findAll() {
     return sink.findAll();
@@ -40,6 +45,8 @@ public class TicketService {
   // an invalid ticket leads to a ConstraintViolationException.
   public Ticket create(@Valid @NotNull Ticket ticket) {
     ticket.setCreatedAt(LocalDateTime.now());
-    return sink.save(ticket);
+    Ticket created = sink.save(ticket);
+    ticketCreated.fire(new TicketCreatedEvent(created));
+    return created;
   }
 }
