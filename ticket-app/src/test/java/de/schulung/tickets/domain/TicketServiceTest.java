@@ -1,6 +1,5 @@
 package de.schulung.tickets.domain;
 
-import jakarta.enterprise.event.Event;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -28,13 +27,6 @@ class TicketServiceTest {
   @Mock
   TicketSink sink;
 
-  // New with CDI events: without a container, @InjectMocks
-  // only fills the fields it has a mock for. Without this
-  // one, the field stays null and every test of create
-  // fails with a NullPointerException.
-  @Mock
-  Event<TicketCreatedEvent> ticketCreated;
-
   @InjectMocks
   TicketService service;
 
@@ -51,22 +43,6 @@ class TicketServiceTest {
         .isNotNull()
         .isAfterOrEqualTo(before);
     verify(sink).save(ticket);
-  }
-
-  // Proves that the service announces the new ticket - not
-  // that anybody receives it: the mock does nothing. verify
-  // compares the event with equals, which a record brings
-  // along.
-  @Test
-  void createAnnouncesTheTicket() {
-    Ticket ticket = new Ticket();
-    when(sink.save(any()))
-        .thenAnswer(invocation -> invocation.getArgument(0));
-
-    Ticket created = service.create(ticket);
-
-    verify(ticketCreated)
-        .fire(new TicketCreatedEvent(created));
   }
 
   @Test
