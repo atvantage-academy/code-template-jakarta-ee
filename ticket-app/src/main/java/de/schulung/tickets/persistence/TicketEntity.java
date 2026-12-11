@@ -27,9 +27,9 @@ public class TicketEntity {
   private String title;
   @Column(name = "DESCRIPTION", length = 1000)
   private String description;
-  @Column(name = "STATUS")
+  @Column(name = "STATUS", length = 20)
   private Ticket.Status status;
-  @Column(name = "PRIORITY")
+  @Column(name = "PRIORITY", length = 20)
   private Ticket.Priority priority;
   @Column(name = "DUE_DATE")
   private LocalDate dueDate;

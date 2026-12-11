@@ -55,8 +55,8 @@ class TicketDatabaseIT {
         .change().isCreation()
         .rowAtEndPoint()
         .value("TITLE").isEqualTo(title)
-        .value("STATUS").isEqualTo(0) // OPEN
-        .value("PRIORITY").isEqualTo(2); // HIGH
+        .value("STATUS").isEqualTo("OPEN")
+        .value("PRIORITY").isEqualTo("HIGH");
   }
 
   @Test

@@ -119,6 +119,8 @@ Die Daten liegen in einer H2-Datenbank als Datei unter `target/ticketdb`. Dev-Mo
 
 Ändert sich das Datenmodell (ein neues Feld), braucht es eine frische Datenbank: Die `persistence.xml` legt nur fehlende Tabellen an, keine fehlenden Spalten.
 
+Status und Priorität speichern die Converter `TicketStatusConverter` und `TicketPriorityConverter` (mit `autoApply` für jedes Feld ihres Typs) als festen Text (`OPEN`, `HIGH`) statt als Ordinalzahl. Eine Datenbank aus einer früheren Übung hat in diesen Spalten Zahlen – vor dem ersten Start deshalb `mvn clean`.
+
 ## Frontend
 
 Unter `vorlagen/frontend/` liegt ein statisches Frontend für die REST-API. Starte es aus dem Wurzelordner des Repos mit dem Webserver des JDK:
