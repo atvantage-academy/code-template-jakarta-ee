@@ -20,6 +20,11 @@ public class TicketService {
 
   @Inject
   TicketSink sink;
+  // The settings of the domain - such as the default
+  // priority, which comes from the configuration, not from
+  // code.
+  @Inject
+  DomainConfig config;
 
   // Announces new tickets; who observes them, the service does not know.
   @Inject
@@ -45,6 +50,9 @@ public class TicketService {
   // an invalid ticket leads to a ConstraintViolationException.
   public Ticket create(@Valid @NotNull Ticket ticket) {
     ticket.setCreatedAt(LocalDateTime.now());
+    if (ticket.getPriority() == null) {
+      ticket.setPriority(config.getDefaultPriority());
+    }
     Ticket created = sink.save(ticket);
     ticketCreated.fire(new TicketCreatedEvent(created));
     return created;

@@ -52,8 +52,9 @@
   <p>
     <label for="priority">Priorität</label><br>
     <select id="priority" name="priority">
+      <option value="" selected>Standard</option>
       <c:forEach var="priority" items="${priorities}">
-        <option value="${priority.key}"${priority.value == 'MEDIUM' ? ' selected' : ''}>${TicketLabels.priority(priority.value)}</option>
+        <option value="${priority.key}">${TicketLabels.priority(priority.value)}</option>
       </c:forEach>
     </select>
   </p>
