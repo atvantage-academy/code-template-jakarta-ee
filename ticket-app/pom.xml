@@ -350,6 +350,7 @@
                   <layer>jaxrs</layer>
                   <layer>jsonb</layer>
                   <layer>microprofile-config</layer>
+                  <layer>microprofile-openapi</layer>
                   <layer>h2-driver</layer>
                   <layer>management</layer>
                 </layers>
