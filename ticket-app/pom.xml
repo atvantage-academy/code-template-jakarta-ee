@@ -33,9 +33,13 @@
     <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
     <!-- The version of Open Liberty that the liberty-maven-plugin downloads -->
     <liberty.runtime.version>26.0.0.11</liberty.runtime.version>
+    <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
     <wildfly-maven-plugin.version>6.2.1.Final</wildfly-maven-plugin.version>
     <!-- The version of WildFly that the wildfly-maven-plugin provisions -->
     <wildfly.version>42.0.1.Final</wildfly.version>
+    <!-- The version of Hibernate in WildFly: its annotation processor generates the
+         Jakarta Data repository -->
+    <hibernate.version>7.4.13.Final</hibernate.version>
 
     <!-- The H2 database lives under target/ - server and tests open it with the same
          URL (db.url), Liberty as a variable in server.xml. An absolute path, because
@@ -188,6 +192,11 @@
           <version>${liberty-maven-plugin.version}</version>
         </plugin>
         <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven-compiler-plugin.version}</version>
+        </plugin>
+        <plugin>
           <groupId>org.wildfly.plugins</groupId>
           <artifactId>wildfly-maven-plugin</artifactId>
           <version>${wildfly-maven-plugin.version}</version>
@@ -270,6 +279,16 @@
                 </copyDependencies>
               </configuration>
             </plugin>
+            <!-- Jakarta Data: Liberty does not compile the repository for WildFly -->
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-compiler-plugin</artifactId>
+              <configuration>
+                <excludes>
+                  <exclude>**/WildFlyTicketRepository.java</exclude>
+                </excludes>
+              </configuration>
+            </plugin>
           </plugins>
         </pluginManagement>
         <plugins>
@@ -320,6 +339,15 @@
         <!-- Where WildFly logs (TicketEventLoggerIT) -->
         <server.log>${project.build.directory}/server/standalone/log/server.log</server.log>
       </properties>
+      <dependencies>
+        <!-- For the annotation processor; at runtime, WildFly brings Hibernate -->
+        <dependency>
+          <groupId>org.hibernate.orm</groupId>
+          <artifactId>hibernate-core</artifactId>
+          <version>${hibernate.version}</version>
+          <scope>provided</scope>
+        </dependency>
+      </dependencies>
       <build>
         <pluginManagement>
           <plugins>
@@ -341,6 +369,7 @@
                   <layer>jpa</layer>
                   <layer>jaxrs</layer>
                   <layer>jsonb</layer>
+                  <layer>jakarta-data</layer>
                   <layer>h2-driver</layer>
                   <layer>management</layer>
                 </layers>
@@ -367,6 +396,24 @@
                     <targetPath>WEB-INF</targetPath>
                   </resource>
                 </webResources>
+              </configuration>
+            </plugin>
+            <!-- Jakarta Data: Hibernate generates the repository at compile time - from
+                 WildFlyTicketRepository; javac compiles TicketRepository only because it is a supertype -->
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-compiler-plugin</artifactId>
+              <configuration>
+                <annotationProcessorPaths>
+                  <path>
+                    <groupId>org.hibernate.orm</groupId>
+                    <artifactId>hibernate-processor</artifactId>
+                    <version>${hibernate.version}</version>
+                  </path>
+                </annotationProcessorPaths>
+                <excludes>
+                  <exclude>**/persistence/TicketRepository.java</exclude>
+                </excludes>
               </configuration>
             </plugin>
           </plugins>
