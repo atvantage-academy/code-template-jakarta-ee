@@ -3,7 +3,6 @@ package de.schulung.tickets.boundary.rest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
@@ -12,32 +11,42 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Turns failed validation into 400 Bad Request with the invalid fields
- * and their messages.
+ * Turns failed validation into 400 Bad Request with a problem
+ * description (RFC 9457): one violation per invalid field.
  */
 @Provider
 public class ConstraintViolationExceptionMapper
     implements ExceptionMapper<ConstraintViolationException> {
 
   @Override
-  public Response toResponse(ConstraintViolationException exception) {
-    List<ValidationErrorDto.Violation> violations = exception
+  public Response toResponse(
+      ConstraintViolationException exception
+  ) {
+    List<Problem.Violation> violations = exception
         .getConstraintViolations()
         .stream()
         .map(ConstraintViolationExceptionMapper::toViolation)
-        .sorted(Comparator.comparing(ValidationErrorDto.Violation::field))
+        .sorted(Comparator.comparing(Problem.Violation::field))
         .toList();
+    Response.Status status = Response.Status.BAD_REQUEST;
+    Problem problem = new Problem(
+        Problem.ABOUT_BLANK,
+        status.getReasonPhrase(),
+        status.getStatusCode(),
+        "The ticket is invalid.",
+        violations
+    );
     return Response
-        .status(Response.Status.BAD_REQUEST)
-        .type(MediaType.APPLICATION_JSON)
-        .entity(new ValidationErrorDto("Invalid ticket", violations))
+        .status(status)
+        .type(Problem.MEDIA_TYPE)
+        .entity(problem)
         .build();
   }
 
-  private static ValidationErrorDto.Violation toViolation(
+  private static Problem.Violation toViolation(
       ConstraintViolation<?> violation
   ) {
-    return new ValidationErrorDto.Violation(
+    return new Problem.Violation(
         field(violation),
         violation.getMessage()
     );

@@ -164,11 +164,18 @@ components:
       properties:
         status:
           $ref: '#/components/schemas/TicketStatus'
-    ValidationError:
-      description: Ungültige Eingaben – je ungültigem Feld eine Meldung
+    Problem:
+      description: Fehlerbeschreibung nach RFC 9457 (Problem Details)
       type: object
       properties:
+        type:
+          type: string
+          format: uri
         title:
+          type: string
+        status:
+          type: integer
+        detail:
           type: string
         violations:
           type: array
@@ -183,8 +190,12 @@ components:
     BadRequest:
       description: Ungültige Anfrage
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/ValidationError'
+            $ref: '#/components/schemas/Problem'
     NotFound:
       description: Ein Ticket mit dieser ID gibt es nicht.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

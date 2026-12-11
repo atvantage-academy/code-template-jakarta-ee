@@ -98,7 +98,9 @@ class TicketsResourceIT {
     when()
         .get("/api/tickets/" + UUID.randomUUID())
         .then()
-        .statusCode(404);
+        .statusCode(404)
+        .contentType("application/problem+json")
+        .body("status", equalTo(404));
   }
 
   @Test
@@ -175,7 +177,8 @@ class TicketsResourceIT {
         .post("/api/tickets")
         .then()
         .statusCode(400)
-        .contentType(ContentType.JSON)
+        .contentType("application/problem+json")
+        .body("status", equalTo(400))
         .body("violations.field", hasItem("title"))
         .body("violations.field", hasItem("dueDate"));
   }
