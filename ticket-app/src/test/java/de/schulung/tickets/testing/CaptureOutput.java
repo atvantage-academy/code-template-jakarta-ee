@@ -23,7 +23,9 @@ import java.util.logging.SimpleFormatter;
  * java.util.logging - in the same JVM only. Before each
  * test, the extension adds a handler to the root logger and
  * removes it afterwards; the test gets the messages as a
- * parameter of type CapturedOutput.
+ * parameter of type CapturedOutput, one per line, each
+ * with its level in front ("WARNING: ..."), as the
+ * console shows it.
  *
  * <p>Not System.out: the ConsoleHandler of
  * java.util.logging writes to System.err and keeps the
@@ -84,6 +86,8 @@ public @interface CaptureOutput {
         @Override
         public void publish(LogRecord logRecord) {
           messages
+              .append(logRecord.getLevel().getName())
+              .append(": ")
               .append(FORMATTER.formatMessage(logRecord))
               .append(System.lineSeparator());
         }
