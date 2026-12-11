@@ -23,6 +23,8 @@
     <assertj-db.version>3.0.2</assertj-db.version>
     <awaitility.version>4.4.0</awaitility.version>
     <mockito.version>5.25.0</mockito.version>
+    <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
+    <expressly.version>6.0.0</expressly.version>
     <weld-junit5.version>5.0.3.Final</weld-junit5.version>
     <hibernate-validator.version>9.1.6.Final</hibernate-validator.version>
     <expressly.version>6.0.0</expressly.version>
@@ -116,6 +118,19 @@
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Bean Validation in unit tests: in the server, Liberty brings the implementation -->
+    <dependency>
+      <groupId>org.hibernate.validator</groupId>
+      <artifactId>hibernate-validator</artifactId>
+      <version>${hibernate-validator.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.expressly</groupId>
+      <artifactId>expressly</artifactId>
+      <version>${expressly.version}</version>
       <scope>test</scope>
     </dependency>
     <!-- A CDI container (Weld) for tests without Liberty -->
