@@ -127,3 +127,7 @@ jwebserver -d "$(pwd)/vorlagen/frontend" -p 8000
 ```
 
 Es läuft unter <http://localhost:8000>; die `server.xml` erlaubt diesen Ursprung per CORS.
+
+## Lombok und MapStruct
+
+Getter, Setter und Mapper entstehen beim Übersetzen (Annotation Processing). In der IDE braucht Lombok Unterstützung – in IntelliJ IDEA eingebaut, in Eclipse als Plugin. Die erzeugten Mapper liegen nach dem Bauen unter `target/generated-sources/annotations`.

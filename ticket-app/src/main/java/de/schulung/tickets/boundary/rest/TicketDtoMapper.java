@@ -1,37 +1,25 @@
 package de.schulung.tickets.boundary.rest;
 
 import de.schulung.tickets.domain.Ticket;
-import jakarta.enterprise.context.ApplicationScoped;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
 
 /**
  * Translates between the domain model and the DTO of the REST API.
+ * MapStruct generates the implementation, a CDI bean.
  */
-@ApplicationScoped
-public class TicketDtoMapper {
+@Mapper(componentModel = MappingConstants.ComponentModel.JAKARTA_CDI)
+public interface TicketDtoMapper {
 
-  public TicketDto toDto(Ticket ticket) {
-    TicketDto dto = new TicketDto();
-    dto.setId(ticket.getId());
-    dto.setTitle(ticket.getTitle());
-    dto.setDescription(ticket.getDescription());
-    dto.setStatus(ticket.getStatus());
-    dto.setPriority(ticket.getPriority());
-    dto.setDueDate(ticket.getDueDate());
-    dto.setCreatedAt(ticket.getCreatedAt());
-    return dto;
-  }
+  TicketDto toDto(Ticket ticket);
 
   // A new ticket is always open; without a priority it gets MEDIUM.
   // id and createdAt are set by the service and the database.
-  public Ticket toDomain(TicketDto dto) {
-    Ticket ticket = new Ticket();
-    ticket.setTitle(dto.getTitle());
-    ticket.setDescription(dto.getDescription());
-    ticket.setStatus(Ticket.Status.OPEN);
-    ticket.setPriority(dto.getPriority() == null
-        ? Ticket.Priority.MEDIUM
-        : dto.getPriority());
-    ticket.setDueDate(dto.getDueDate());
-    return ticket;
-  }
+  @Mapping(target = "id", ignore = true)
+  @Mapping(target = "createdAt", ignore = true)
+  @Mapping(target = "status", constant = "OPEN")
+  @Mapping(target = "priority", defaultValue = "MEDIUM")
+  Ticket toDomain(TicketDto dto);
+
 }
