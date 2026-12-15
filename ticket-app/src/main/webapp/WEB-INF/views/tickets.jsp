@@ -27,7 +27,7 @@
   <c:forEach var="ticket" items="${tickets}">
     <tr>
       <td><a href="tickets?id=${ticket.id}">${ticket.id}</a></td>
-      <td><c:out value="${ticket.title}"/></td>
+      <td><a href="tickets?id=${ticket.id}"><c:out value="${ticket.title}"/></a></td>
       <td>${TicketLabels.status(ticket.status)}</td>
       <td>${TicketLabels.priority(ticket.priority)}</td>
       <td>${ticket.dueDate}</td>
