@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Ticket-Import">
+
+  <featureManager>
+    <feature>batch-2.1</feature>
+    <feature>cdi-4.1</feature>
+    <feature>validation-3.1</feature>
+    <feature>restfulWS-4.0</feature>
+    <feature>jsonb-3.0</feature>
+    <feature>mpConfig-3.1</feature>
+    <feature>mpRestClient-4.0</feature>
+  </featureManager>
+
+  <!-- A different port than the ticket app (9080) and the users-service (9081), so all
+       of them can run side by side -->
+  <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9082" httpsPort="9445"/>
+
+  <!-- The job repository: Liberty stores every job execution, its status and its
+       checkpoints in a database of its own. Without batchPersistence it keeps them in
+       memory only - after a restart of the server, nothing could be restarted.
+       pom.xml sets the URL (liberty.var.db.url). -->
+  <variable name="db.url" defaultValue="jdbc:h2:file:${server.output.dir}/importdb;NON_KEYWORDS=VALUE"/>
+  <library id="h2Library">
+    <fileset dir="${server.config.dir}/jdbc" includes="h2-*.jar"/>
+  </library>
+  <dataSource id="batchDataSource" jndiName="jdbc/batch">
+    <jdbcDriver libraryRef="h2Library"/>
+    <properties URL="${db.url}" user="sa" password="sa"/>
+  </dataSource>
+  <databaseStore id="batchStore" dataSourceRef="batchDataSource" schema="PUBLIC"
+                 createTables="true"/>
+  <batchPersistence jobStoreRef="batchStore"/>
+
+  <!-- The application at http://localhost:9082/ -->
+  <webApplication location="ticket-import.war" contextRoot="/"/>
+
+</server>

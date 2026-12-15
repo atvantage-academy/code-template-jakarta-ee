@@ -80,6 +80,12 @@ einer anderen auf:
 
 REST Client und Fault Tolerance bringen einen zweiten Dienst mit, `users-service/`.
 
+**Der Block „Zusatz: Batch und Docker“** baut aufeinander auf: `loesung/idempotenz` zweigt
+von `loesung/microprofile-config` ab, `loesung/batch-processing` von `loesung/idempotenz`. Die
+Batch-Lösung bringt eine zweite Anwendung mit, `ticket-import/`: Sie übernimmt Tickets eines
+Altsystems aus einer CSV-Datei mit Jakarta Batch und legt sie über die REST-API der
+Ticket-App an.
+
 ## Vorlagen
 
 Die Vorlagen der REST-Übung liegen nicht auf `main`: Sie kommen erst mit der Musterlösung
@@ -99,8 +105,8 @@ Die Vorlagen der REST-Übung liegen nicht auf `main`: Sie kommen erst mit der Mu
 
 ## Bauen und starten
 
-Jedes Projekt hat eine eigene `README.md` – `ticket-app/README.md` und, wo es ihn gibt,
-`users-service/README.md` – mit der Anleitung für genau diesen Stand: bauen, im Dev-Modus
+Jedes Projekt hat eine eigene `README.md` – `ticket-app/README.md` und, wo es sie gibt,
+`users-service/README.md` und `ticket-import/README.md` – mit der Anleitung für genau diesen Stand: bauen, im Dev-Modus
 starten, nach dem Bauen starten und was das Thema der Übung dazu braucht. Das Wichtigste:
 
 Voraussetzungen: **JDK 21** und ein **installiertes Maven** (3.9 oder neuer) – bewusst ohne
