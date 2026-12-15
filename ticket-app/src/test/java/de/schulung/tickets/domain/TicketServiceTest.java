@@ -12,7 +12,9 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -26,6 +28,8 @@ class TicketServiceTest {
 
   @Mock
   TicketSink sink;
+  @Mock
+  UserDirectory userDirectory;
 
   // The settings of the domain: a mock, so each test says
   // which value it needs.
@@ -72,6 +76,31 @@ class TicketServiceTest {
 
     assertThat(service.create(ticket).getPriority())
         .isEqualTo(Ticket.Priority.HIGH);
+  }
+
+  @Test
+  void createWithKnownAssigneeSaves() {
+    Ticket ticket = new Ticket();
+    ticket.setAssignee("alice");
+    when(userDirectory.exists("alice"))
+        .thenReturn(true);
+    when(sink.save(any()))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+
+    assertThat(service.create(ticket).getAssignee())
+        .isEqualTo("alice");
+  }
+
+  @Test
+  void createWithUnknownAssigneeIsRejected() {
+    Ticket ticket = new Ticket();
+    ticket.setAssignee("nobody");
+    when(userDirectory.exists("nobody"))
+        .thenReturn(false);
+
+    assertThatThrownBy(() -> service.create(ticket))
+        .isInstanceOf(UnknownAssigneeException.class);
+    verify(sink, never()).save(any());
   }
 
   @Test

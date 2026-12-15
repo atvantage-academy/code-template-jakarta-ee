@@ -39,4 +39,6 @@ public class TicketEntity {
   private LocalDate dueDate;
   @Column(name = "CREATED_AT")
   private LocalDateTime createdAt;
+  @Column(name = "ASSIGNEE")
+  private String assignee;
 }

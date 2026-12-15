@@ -51,6 +51,9 @@ class TicketServiceWeldTest {
   @Produces
   @Mock
   TicketSink sink;
+  @Produces
+  @Mock
+  UserDirectory userDirectory;
   // The real DomainConfig runs in the container; this field
   // stands in for MicroProfile Config, which the test
   // container does not have.

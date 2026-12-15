@@ -34,6 +34,8 @@ public class TicketDto {
   @MaximumFuture(value = 1, unit = ChronoUnit.YEARS)
   private LocalDate dueDate;
   private LocalDateTime createdAt;
+  @Size(max = 50)
+  private String assignee;
 
   public UUID getId() {
     return id;
@@ -92,5 +94,13 @@ public class TicketDto {
   @JsonbTransient
   public void setCreatedAt(LocalDateTime createdAt) {
     this.createdAt = createdAt;
+  }
+
+  public String getAssignee() {
+    return assignee;
+  }
+
+  public void setAssignee(String assignee) {
+    this.assignee = assignee;
   }
 }

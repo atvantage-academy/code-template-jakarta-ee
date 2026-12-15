@@ -14,6 +14,8 @@
     <feature>data-1.0</feature>
     <feature>mpOpenAPI-4.1</feature>
     <feature>mpHealth-4.0</feature>
+    <feature>mpRestClient-4.0</feature>
+    <feature>mpFaultTolerance-4.1</feature>
   </featureManager>
 
   <!-- The ports: pom.xml sets them per server (bootstrapProperties) -
