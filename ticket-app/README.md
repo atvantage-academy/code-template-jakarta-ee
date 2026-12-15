@@ -142,7 +142,7 @@ docker build --target wildfly -t ticket-app .
 | <http://localhost:9080/openapi/ui/> | die OpenAPI im Browser |
 | <http://localhost:9080/health/ready> | Readiness (und `/health/live`) |
 
-Fehler beschreibt die REST-API nach RFC 9457 als Problem Details (`application/problem+json`): 400 mit `violations` je ungültigem Feld, 404 bei einer unbekannten ID. Fehler zum `Idempotency-Key` (siehe unten) bleiben kurzer Text.
+Fehler beschreibt die REST-API nach RFC 9457 als Problem Details (`application/problem+json`): 400 mit `violations` je ungültigem Feld, 400 bei einem unbekannten Status im Filter oder unlesbarem JSON, 404 bei einer unbekannten ID, dazu die Fehler zum `Idempotency-Key` (siehe unten).
 
 ## Anlegen mit `Idempotency-Key`
 

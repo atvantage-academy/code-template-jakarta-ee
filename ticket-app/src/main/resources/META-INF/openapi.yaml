@@ -90,17 +90,17 @@ paths:
         '409':
           description: Eine Anfrage mit demselben `Idempotency-Key` läuft gerade.
           content:
-            text/plain:
+            application/problem+json:
               schema:
-                type: string
+                $ref: '#/components/schemas/Problem'
         '422':
           description: |
             Der `Idempotency-Key` wurde schon für eine Anfrage mit anderen Daten
             verwendet. Es wurde nichts angelegt.
           content:
-            text/plain:
+            application/problem+json:
               schema:
-                type: string
+                $ref: '#/components/schemas/Problem'
   /tickets/{id}:
     parameters:
       - name: id

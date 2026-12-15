@@ -103,7 +103,7 @@ Der Branch `solutions` führt alle Branches `loesung/…` zusammen. Wo zwei Lös
 | Mapper, Getter, Setter und Logger | erzeugt von MapStruct und Lombok, auch in den Klassen der anderen Lösungen; `TicketDto` und `IdempotencyRecordId` sind Records; ohne Priorität gilt die Vorgabe aus MicroProfile Config |
 | Ereignisse | feuert der Interceptor (`@FireEvent`), nicht der `TicketService` selbst |
 | Ticket schließen | über `changeStatus`, denn die Lösung stammt aus der Zeit vor den Schichten |
-| Fehler der REST-API | Problem Details, auch für eine unbekannte zuständige Person; Fehler zum `Idempotency-Key` bleiben Text |
+| Fehler der REST-API | Problem Details, auch für eine unbekannte zuständige Person, einen unbekannten Status im Filter und Fehler zum `Idempotency-Key` – dort abweichend von der einzelnen Lösung, die mit Text antwortet |
 | Zugriff | Anlegen **und** Ändern über die REST-API verlangen ein JWT mit der Rolle `agent`; der Import schickt ein Schulungs-Token mit, das Frontend keines |
 | Tests | laufen gegen den eigenen Testserver (Port 9180) und schicken Tokens mit |
 | Telemetry unter Liberty | steht in der `server.env` statt in der `bootstrap.properties` |

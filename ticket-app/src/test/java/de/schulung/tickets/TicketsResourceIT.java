@@ -4,6 +4,8 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -77,7 +79,10 @@ class TicketsResourceIT {
         .when()
         .get("/api/tickets")
         .then()
-        .statusCode(400);
+        .statusCode(400)
+        .contentType("application/problem+json")
+        .body("status", equalTo(400))
+        .body("detail", equalTo("Unknown status: SOMETIMES"));
   }
 
   @Test
@@ -277,5 +282,25 @@ class TicketsResourceIT {
         .then()
         .statusCode(200)
         .header("Access-Control-Allow-Origin", "http://localhost:8000");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+      "{ broken",
+      "{ \"title\": \"Unknown priority\", \"priority\": \"NOPE\" }",
+      "{ \"title\": \"Invalid id\", \"id\": \"abc\" }"
+  })
+  void unreadableBodyIsBadRequest(String body) {
+    given()
+        .auth().oauth2(AGENT_TOKEN)
+        .contentType(ContentType.JSON)
+        .body(body)
+        .when()
+        .post("/api/tickets")
+        .then()
+        .statusCode(400)
+        .contentType("application/problem+json")
+        .body("status", equalTo(400))
+        .body("detail", equalTo("The request body cannot be read."));
   }
 }

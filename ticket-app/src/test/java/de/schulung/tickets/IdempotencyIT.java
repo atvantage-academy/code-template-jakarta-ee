@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.equalTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -84,7 +86,10 @@ class IdempotencyIT {
 
     post(key, title + " changed")
         .then()
-        .statusCode(422);
+        .statusCode(422)
+        .contentType("application/problem+json")
+        .body("status", equalTo(422))
+        .body("detail", containsString(key));
     assertThat(countTickets(title + " changed"))
         .isZero();
   }

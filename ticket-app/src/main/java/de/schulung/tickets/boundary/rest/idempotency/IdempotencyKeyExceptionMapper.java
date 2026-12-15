@@ -1,15 +1,17 @@
 package de.schulung.tickets.boundary.rest.idempotency;
 
+import de.schulung.tickets.boundary.rest.Problem;
 import de.schulung.tickets.shared.idempotency.IdempotencyKeyException;
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
+import java.util.List;
+
 /**
- * Answers a missing or misused Idempotency-Key. The
- * exception only knows its reason; the status code is a
- * decision of the API, so it is made here.
+ * Answers a missing or misused Idempotency-Key with a problem
+ * description (RFC 9457). The exception only knows its reason;
+ * the status code is a decision of the API, so it is made here.
  */
 @Provider
 public class IdempotencyKeyExceptionMapper
@@ -19,11 +21,31 @@ public class IdempotencyKeyExceptionMapper
   public Response toResponse(
       IdempotencyKeyException exception
   ) {
+    int status = status(exception.getReason());
+    Problem problem = new Problem(
+        Problem.ABOUT_BLANK,
+        title(exception.getReason()),
+        status,
+        exception.getMessage(),
+        List.of()
+    );
     return Response
-        .status(status(exception.getReason()))
-        .type(MediaType.TEXT_PLAIN)
-        .entity(exception.getMessage())
+        .status(status)
+        .type(Problem.MEDIA_TYPE)
+        .entity(problem)
         .build();
+  }
+
+  // With "about:blank", the title is the reason phrase of the
+  // status code.
+  private static String title(
+      IdempotencyKeyException.Reason reason
+  ) {
+    return switch (reason) {
+      case MISSING -> "Bad Request";
+      case REUSED -> "Unprocessable Content";
+      case IN_USE -> "Conflict";
+    };
   }
 
   // The status codes of the IETF draft "The Idempotency-Key
