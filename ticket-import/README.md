@@ -61,6 +61,8 @@ Baue das WAR (`target/ticket-import.war`) und führe die Unit-Tests aus:
 mvn package
 ```
 
+Einer davon, `LegacyImportJobTest`, führt den ganzen Job aus `legacy-import.xml` ohne Server aus: weld-junit5 startet den CDI-Container, JBeret – die Batch-Implementierung von WildFly – den Job, mit einem Job-Repository im Speicher (`src/test/resources/jberet.properties`). Er prüft Filtern, Überspringen, Wiederholen und den Neustart ab dem Checkpoint. Open Liberty hat eine eigene Batch-Implementierung; wie sich der Job dort verhält, prüft erst der Integrationstest.
+
 Baue und teste alles: Maven startet dafür einen eigenen Liberty (`itServer`), führt die Integrationstests (`*IT`) gegen ihn aus und stoppt ihn wieder. In den Tests steht WireMock auf Port 9088 für die Ticket-App – sie muss nicht laufen:
 
 ```bash

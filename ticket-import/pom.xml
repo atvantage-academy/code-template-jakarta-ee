@@ -25,6 +25,11 @@
     <rest-assured.version>7.0.0</rest-assured.version>
     <awaitility.version>4.4.0</awaitility.version>
     <wiremock.version>3.13.2</wiremock.version>
+    <weld-junit5.version>5.0.3.Final</weld-junit5.version>
+    <!-- JBeret and its libraries: the versions of WildFly (wildfly.version) -->
+    <jberet.version>3.2.0.Final</jberet.version>
+    <jboss-marshalling.version>2.3.0</jboss-marshalling.version>
+    <wildfly-elytron.version>2.9.4.Final</wildfly-elytron.version>
 
     <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
     <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
@@ -148,6 +153,33 @@
       <groupId>org.wiremock</groupId>
       <artifactId>wiremock-standalone</artifactId>
       <version>${wiremock.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- A CDI container (Weld) for tests without a server -->
+    <dependency>
+      <groupId>org.jboss.weld</groupId>
+      <artifactId>weld-junit5</artifactId>
+      <version>${weld-junit5.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Jakarta Batch without a server: JBeret runs the job in the test. It needs the
+         two libraries below it, but does not bring them along -->
+    <dependency>
+      <groupId>org.jberet</groupId>
+      <artifactId>jberet-se</artifactId>
+      <version>${jberet.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.jboss.marshalling</groupId>
+      <artifactId>jboss-marshalling</artifactId>
+      <version>${jboss-marshalling.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.wildfly.security</groupId>
+      <artifactId>wildfly-elytron-security-manager</artifactId>
+      <version>${wildfly-elytron.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
