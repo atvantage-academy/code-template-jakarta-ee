@@ -12,6 +12,7 @@
     <feature>jsonb-3.0</feature>
     <feature>mpConfig-3.1</feature>
     <feature>data-1.0</feature>
+    <feature>mpOpenAPI-4.1</feature>
   </featureManager>
 
   <!-- The ports: pom.xml sets them per server (bootstrapProperties) -
