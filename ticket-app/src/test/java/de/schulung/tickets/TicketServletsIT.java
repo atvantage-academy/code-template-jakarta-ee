@@ -4,6 +4,7 @@ import io.restassured.RestAssured;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -157,5 +158,16 @@ class TicketServletsIT {
         .post("/close-ticket")
         .then()
         .statusCode(404);
+  }
+
+  @Test
+  void dueDateTooFarInTheFutureIsRejected() {
+    given()
+        .formParam("title", uniqueTitle())
+        .formParam("dueDate", LocalDate.now().plusYears(2).toString())
+        .when()
+        .post("/create-ticket")
+        .then()
+        .statusCode(400);
   }
 }

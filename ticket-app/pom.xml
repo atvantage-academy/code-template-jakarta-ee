@@ -126,6 +126,13 @@
       <artifactId>mockito-junit-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Bean Validation in unit tests: in the server, Liberty brings the implementation -->
+    <dependency>
+      <groupId>org.hibernate.validator</groupId>
+      <artifactId>hibernate-validator</artifactId>
+      <version>${hibernate-validator.version}</version>
+      <scope>test</scope>
+    </dependency>
     <!-- A CDI container (Weld) for tests without Liberty -->
     <dependency>
       <groupId>org.jboss.weld</groupId>
