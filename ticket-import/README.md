@@ -48,7 +48,7 @@ java tools/LegacyCsvGenerator.java
 Erzeuge andere Daten – Anzahl, Startwert des Zufalls und Datei sind wählbar:
 
 ```bash
-java tools/LegacyCsvGenerator.java --rows 5000 --seed 7 --out target/gross.csv
+java tools/LegacyCsvGenerator.java --rows 10000 --out target/gross.csv
 ```
 
 Derselbe Startwert ergibt dieselben Tickets; die Fälligkeiten zählen ab heute.
@@ -148,6 +148,12 @@ curl http://localhost:9082/api/imports/1
 ```
 
 `read`, `skipped`, `written`, `commits` und `rollbacks` zählen je Ausführung; `rejected` zählt die von der Ticket-App abgelehnten Tickets über alle Ausführungen dieses Imports. Wer übersprungen oder abgelehnt wurde, steht im Log des Servers.
+
+Mehr als 100 übersprungene Zeilen je Ausführung lassen den Import scheitern (`FAILED`, im Log `Failure in Read-Process-Write Loop`) – so viele Fehler deuten auf eine falsche Datei hin. Bei 10 000 Zeilen mit 2 % Fehlern ist die Grenze erreicht. `skipLimit` setzt sie höher; ein Neustart (`…/restart`) zählt von vorn und macht nach dem letzten Checkpoint weiter:
+
+```bash
+curl -i -H 'Content-Type: application/json' -d "{\"file\": \"$(pwd)/target/gross.csv\", \"skipLimit\": 1000}" http://localhost:9082/api/imports
+```
 
 Starte denselben Import ein zweites Mal: Der Job schickt jedes Ticket erneut, die Ticket-App legt aber keines doppelt an – sie erkennt den `Idempotency-Key` (`legacy-import:«Altsystem-Nummer»`).
 

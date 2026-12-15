@@ -46,7 +46,8 @@ public class ImportsResource {
           .build();
     }
     long id = jobs.start(file,
-        request.chunkSize(), request.itemDelayMillis());
+        request.chunkSize(), request.skipLimit(),
+        request.itemDelayMillis());
     return accepted(id, uriInfo);
   }
 

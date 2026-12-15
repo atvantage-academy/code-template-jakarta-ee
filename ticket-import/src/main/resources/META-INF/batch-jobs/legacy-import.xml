@@ -7,6 +7,7 @@
   Job parameters, set when starting the job (ImportsResource):
   - inputFile: the CSV file, a path on the server
   - chunkSize: how many items form one chunk - one transaction, one checkpoint
+  - skipLimit: how many broken lines the import tolerates
   - itemDelayMillis: slows down every item - so that you can stop the job
     while it is running
 -->
@@ -28,10 +29,11 @@
     <!-- item-count: after this many items, the transaction commits and the job
          repository stores a checkpoint. A restart continues after the last checkpoint;
          what was written after it is written again - the Idempotency-Key catches that.
-         skip-limit: if more lines are skipped, the step fails.
+         skip-limit: if more lines are skipped, the step fails - too many broken lines
+         mean that something is wrong with the file. Counted per execution.
          retry-limit: how often the step retries after a retryable exception. -->
     <chunk item-count="#{jobParameters['chunkSize']}?:10;"
-           skip-limit="100"
+           skip-limit="#{jobParameters['skipLimit']}?:100;"
            retry-limit="5">
       <reader ref="legacyCsvReader">
         <properties>

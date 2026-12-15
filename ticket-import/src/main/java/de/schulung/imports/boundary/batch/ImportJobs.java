@@ -33,12 +33,14 @@ public class ImportJobs {
 
   /**
    * @param chunkSize       null: the default of the job XML
+   * @param skipLimit       null: the default of the job XML
    * @param itemDelayMillis null: no delay
    * @return the id of the job execution
    */
   public long start(
       Path inputFile,
       Integer chunkSize,
+      Integer skipLimit,
       Long itemDelayMillis
   ) {
     Properties parameters = new Properties();
@@ -47,6 +49,10 @@ public class ImportJobs {
     if (chunkSize != null) {
       parameters.setProperty("chunkSize",
           chunkSize.toString());
+    }
+    if (skipLimit != null) {
+      parameters.setProperty("skipLimit",
+          skipLimit.toString());
     }
     if (itemDelayMillis != null) {
       parameters.setProperty("itemDelayMillis",

@@ -155,6 +155,25 @@ class LegacyImportIT {
   }
 
   @Test
+  void failsWhenMoreLinesAreBrokenThanAllowed()
+      throws IOException {
+    Path file = csv("broken.csv", List.of(
+        "C-1;Drucker streikt;;WARTEND;;",
+        "C-2;VPN-Zugang fehlt;;WARTEND;;",
+        "C-3;Monitor flackert;;NEU;;"));
+
+    awaitStatus(start("""
+        { "file": "%s", "skipLimit": 1 }
+        """.formatted(file)), "FAILED");
+    JsonPath tolerant = awaitStatus(start("""
+        { "file": "%s", "skipLimit": 2 }
+        """.formatted(file)), "COMPLETED");
+
+    assertThat(tolerant.getLong("skipped")).isEqualTo(2);
+    assertThat(tolerant.getLong("written")).isEqualTo(1);
+  }
+
+  @Test
   void continuesAfterTheCheckpointWhenRestarted()
       throws IOException {
     List<String> ids = IntStream.rangeClosed(1, 20)
