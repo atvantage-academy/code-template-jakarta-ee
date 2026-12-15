@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The job: read the CSV file of the legacy system, translate each line into a ticket and
+  create it in the ticket app. The name of the file (legacy-import) is the name with which
+  ImportJobs starts the job. The artifacts (ref) are CDI beans with @Named.
+
+  Job parameters, set when starting the job (ImportsResource):
+  - inputFile: the CSV file, a path on the server
+  - chunkSize: how many items form one chunk - one transaction, one checkpoint
+  - itemDelayMillis: slows down every item - so that you can stop the job
+    while it is running
+-->
+<job id="legacy-import" xmlns="https://jakarta.ee/xml/ns/jakartaee"
+     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/jobXML_2_0.xsd"
+     version="2.0">
+
+  <!-- Logs the start and the end of the job - also when it is stopped or fails -->
+  <listeners>
+    <listener ref="importJobListener"/>
+  </listeners>
+
+  <step id="import-tickets">
+    <!-- Logs every skipped line and every retry -->
+    <listeners>
+      <listener ref="importProblemLogger"/>
+    </listeners>
+    <!-- item-count: after this many items, the transaction commits and the job
+         repository stores a checkpoint. A restart continues after the last checkpoint;
+         what was written after it is written again - the Idempotency-Key catches that.
+         skip-limit: if more lines are skipped, the step fails.
+         retry-limit: how often the step retries after a retryable exception. -->
+    <chunk item-count="#{jobParameters['chunkSize']}?:10;"
+           skip-limit="100"
+           retry-limit="5">
+      <reader ref="legacyCsvReader">
+        <properties>
+          <property name="inputFile" value="#{jobParameters['inputFile']}"/>
+        </properties>
+      </reader>
+      <processor ref="legacyTicketProcessor">
+        <properties>
+          <property name="itemDelayMillis" value="#{jobParameters['itemDelayMillis']}?:0;"/>
+        </properties>
+      </processor>
+      <writer ref="ticketWriter"/>
+      <!-- A broken line is skipped, not the whole import -->
+      <skippable-exception-classes>
+        <include class="de.schulung.imports.boundary.batch.MalformedCsvLineException"/>
+        <include class="de.schulung.imports.domain.InvalidLegacyTicketException"/>
+      </skippable-exception-classes>
+      <!-- If the ticket app cannot be reached, the step rolls the chunk back and tries
+           it again, item by item -->
+      <retryable-exception-classes>
+        <include class="de.schulung.imports.domain.TicketTargetUnavailableException"/>
+      </retryable-exception-classes>
+    </chunk>
+  </step>
+</job>

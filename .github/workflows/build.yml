@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [ticket-app, users-service]
+        project: [ticket-app, users-service, ticket-import]
 
     steps:
       - name: Checkout
