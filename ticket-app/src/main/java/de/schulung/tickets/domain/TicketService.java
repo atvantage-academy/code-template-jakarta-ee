@@ -2,6 +2,8 @@ package de.schulung.tickets.domain;
 
 import de.schulung.tickets.shared.interceptors.FireEvent;
 import de.schulung.tickets.shared.interceptors.LogPerformance;
+import io.opentelemetry.instrumentation.annotations.SpanAttribute;
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -34,7 +36,9 @@ public class TicketService {
     return sink.findAll();
   }
 
-  public Stream<Ticket> findByStatus(Ticket.Status status) {
+  // An own span inside the trace of the request - with the status as attribute.
+  @WithSpan("find-tickets-by-status")
+  public Stream<Ticket> findByStatus(@SpanAttribute("ticket.status") Ticket.Status status) {
     return sink.findByStatus(status);
   }
 
@@ -50,6 +54,7 @@ public class TicketService {
   // an invalid ticket leads to a ConstraintViolationException.
   // The interceptor announces the new ticket: new TicketCreatedEvent(result).
   @FireEvent(TicketCreatedEvent.class)
+  @WithSpan("create-ticket")
   public Ticket create(@Valid @NotNull Ticket ticket) {
     if (ticket.getAssignee() != null && !userDirectory.exists(ticket.getAssignee())) {
       throw new UnknownAssigneeException(ticket.getAssignee());

@@ -104,6 +104,7 @@ Was unter WildFly anders ist:
 - Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
 - Jakarta Data: Das Profil übersetzt `WildFlyTicketRepository` als Repository – ohne `dataStore` und mit `@Find` statt Query by Method Name. Die Implementierung erzeugt Hibernate beim Übersetzen.
 - Health steht unter <http://localhost:9990/health>, am Verwaltungsport.
+- Telemetry schalten die `otel.*`-Werte unter `<java-opts>` in der `pom.xml` ein – statt der `server.env`. Die Spans stehen in `target/server/standalone/log/server.log`.
 
 ## Als Container-Image
 
@@ -219,3 +220,7 @@ Getter, Setter und Mapper entstehen beim Übersetzen (Annotation Processing). In
 Die Ticket-App prüft zuständige Personen beim `users-service` (Port 9081, siehe `users-service/README.md`). Starte ihn in einem zweiten Terminal, bevor Du Tickets mit `assignee` anlegst. Die Integrationstests brauchen ihn nicht: Sie stellen ihn mit WireMock nach, solange Port 9081 frei ist.
 
 Fällt er aus oder antwortet zu langsam, greifen Timeout, Retry, Circuit Breaker und Fallback (`RestUserDirectory`). Zum Ausprobieren lässt sich der `users-service` stören – siehe dort.
+
+## Telemetry
+
+Traces und Metriken gehen auf die Konsole des Servers (`src/main/config/liberty/server.env`). Im Dev-Modus siehst Du sie direkt, sonst in `target/liberty/wlp/usr/servers/defaultServer/logs/messages.log`.
