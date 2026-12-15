@@ -135,6 +135,8 @@ docker build --target wildfly -t ticket-app .
 | <http://localhost:9080/tickets> | Tickets als HTML (Servlets und JSP), Filter per `?status=` |
 | <http://localhost:9080/api/tickets> | REST-API (JSON) nach `vorlagen/openapi.yaml` |
 
+Fehler beschreibt die REST-API nach RFC 9457 als Problem Details (`application/problem+json`): 400 mit `violations` je ungültigem Feld, 404 bei einer unbekannten ID. Fehler zum `Idempotency-Key` (siehe unten) bleiben kurzer Text.
+
 ## Anlegen mit `Idempotency-Key`
 
 `POST /api/tickets` nimmt optional den Header `Idempotency-Key` an. Wiederholt ein Client die Anfrage mit demselben Schlüssel und denselben Daten – etwa nach einem Abbruch –, entsteht kein zweites Ticket: Die Antwort ist dieselbe wie beim ersten Mal (`201`, gleiche `Location`, gleiches Ticket). Derselbe Schlüssel mit anderen Daten ergibt `422`, eine gleichzeitige Anfrage mit demselben Schlüssel `409`. Ohne den Header legt jede Anfrage ein neues Ticket an – `createTicket` trägt dafür ausdrücklich `@Idempotent(operation = "create-ticket", required = false)`. Ein Schlüssel gilt nur zusammen mit seiner Operation: Operation und Schlüssel bilden gemeinsam den Primärschlüssel der Tabelle `IDEMPOTENCY_KEYS`. Ohne `operation` nähme der Interceptor den Methodennamen – die Operation ausdrücklich anzugeben, ist dringend empfohlen, sonst macht eine Umbenennung alle gespeicherten Schlüssel ungültig. Der Standard ist `required = true`: Fehlt der Header an einer solchen Methode, antwortet die API mit `400`. Eine Anfrage, die scheitert (etwa `400`), verbraucht den Schlüssel nicht.
@@ -162,7 +164,7 @@ Wo was liegt:
 | `boundary.rest.idempotency` | `IdempotencyKeyFilter` | liest den Header bei jeder Anfrage in den Holder |
 | `boundary.rest.idempotency` | `ResponseResultMapper`, `RecordedResponse` | speichert eine `Response` (Status, `Location`, JSON) und baut sie wieder auf |
 | `boundary.rest.idempotency` | `IdempotencyKeyExceptionMapper` | `400`, `422` bzw. `409` – die Statuscodes sind eine Entscheidung der API |
-| `persistence` | `JpaIdempotentExecution` | setzt den Port um – wie `JpaTicketSink` den `TicketSink` – und öffnet die Transaktion, in der Ticket und Schlüssel gemeinsam gespeichert werden |
+| `persistence` | `JpaIdempotentExecution` | setzt den Port um – wie `DataTicketSink` den `TicketSink` – und öffnet die Transaktion, in der Ticket und Schlüssel gemeinsam gespeichert werden |
 | `persistence` | `IdempotencyRecordEntity`, `IdempotencyRecordId`, `IdempotencyRecords` | die Tabelle `IDEMPOTENCY_KEYS`, Primärschlüssel aus Operation und Schlüssel |
 
 `@Idempotent` steht an der Ressourcen-Methode: Dass `POST /api/tickets` wiederholt werden darf, ist eine Entscheidung der API. Am `TicketService` wäre es eine fachliche – dann müsste jeder Weg zum Anlegen (auch die Servlets) den Holder füllen.
