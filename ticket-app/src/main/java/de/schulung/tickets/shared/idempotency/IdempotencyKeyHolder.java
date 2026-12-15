@@ -1,6 +1,8 @@
 package de.schulung.tickets.shared.idempotency;
 
 import jakarta.enterprise.context.RequestScoped;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * The source of the idempotency key for the current call.
@@ -18,22 +20,18 @@ import jakarta.enterprise.context.RequestScoped;
  * by itself; the entry point then needs
  * {@code @ActivateRequestContext}.
  */
+@Getter
+@Setter
 @RequestScoped
 public class IdempotencyKeyHolder {
 
+  // Use the generated getter and setter, not the field: callers
+  // go through a CDI proxy, which forwards to the holder of
+  // the current request.
+  //
   // null: the call carries no key. The interceptor then
   // decides with @Idempotent(required) - error or no
   // idempotency.
   private String key;
-
-  public String getKey() {
-    return key;
-  }
-
-  // Callers go through a CDI proxy, which forwards to the
-  // holder of the current request.
-  public void setKey(String key) {
-    this.key = key;
-  }
 
 }

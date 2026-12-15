@@ -214,7 +214,7 @@ Die Integrationstests erwarten die Vorgabe `MEDIUM` – nimm die Zeile vor `mvn 
 
 ## Lombok und MapStruct
 
-Getter, Setter und Mapper entstehen beim Übersetzen (Annotation Processing). In der IDE braucht Lombok Unterstützung – in IntelliJ IDEA eingebaut, in Eclipse als Plugin. Die erzeugten Mapper liegen nach dem Bauen unter `target/generated-sources/annotations`.
+Getter, Setter, Logger und Mapper entstehen beim Übersetzen (Annotation Processing). Lombok steht an Klassen, die keine Records sein können: Domänenmodell, Entities, CDI-Beans und Exceptions. Reine Daten wie `TicketDto` sind Records und brauchen es nicht. In der IDE braucht Lombok Unterstützung – in IntelliJ IDEA eingebaut, in Eclipse als Plugin. Die erzeugten Mapper liegen nach dem Bauen unter `target/generated-sources/annotations`.
 
 ## Der users-service
 

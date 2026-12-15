@@ -5,13 +5,13 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
+import lombok.extern.java.Log;
 import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
 import org.eclipse.microprofile.faulttolerance.Fallback;
 import org.eclipse.microprofile.faulttolerance.Retry;
 import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
-import java.util.logging.Logger;
 
 /**
  * Implements the UserDirectory of the domain by calling the users-service.
@@ -22,14 +22,13 @@ import java.util.logging.Logger;
  * failures the circuit opens and calls are not even tried for 5 s (CircuitBreaker).
  * If all of that fails, the fallback decides: rather accept an assignee than reject a ticket.
  */
+@Log
 @ApplicationScoped
 public class RestUserDirectory implements UserDirectory {
 
   @Inject
   @RestClient
   UsersClient usersClient;
-
-  private static final Logger LOG = Logger.getLogger(RestUserDirectory.class.getName());
 
   @Override
   @Timeout(500)
@@ -50,7 +49,7 @@ public class RestUserDirectory implements UserDirectory {
 
   // Same signature as exists - called when exists fails despite all retries.
   boolean assumeExists(String login) {
-    LOG.warning(() -> "users-service not available - accepting assignee " + login + " unchecked");
+    log.warning(() -> "users-service not available - accepting assignee " + login + " unchecked");
     return true;
   }
 }

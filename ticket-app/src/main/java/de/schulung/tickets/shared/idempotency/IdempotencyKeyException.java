@@ -1,5 +1,7 @@
 package de.schulung.tickets.shared.idempotency;
 
+import lombok.Getter;
+
 /**
  * A call whose idempotency key is missing or cannot be used.
  * Only the reason, no status code: what that means for a
@@ -7,6 +9,7 @@ package de.schulung.tickets.shared.idempotency;
  * maps the reason to 400, 422 or 409
  * (IdempotencyKeyExceptionMapper).
  */
+@Getter
 public class IdempotencyKeyException
     extends RuntimeException {
 
@@ -37,10 +40,6 @@ public class IdempotencyKeyException
       case IN_USE -> ("A request with idempotency key %s"
           + " is in progress").formatted(key);
     };
-  }
-
-  public Reason getReason() {
-    return reason;
   }
 
 }

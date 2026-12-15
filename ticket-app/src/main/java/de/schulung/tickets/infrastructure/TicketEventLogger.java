@@ -4,8 +4,8 @@ import de.schulung.tickets.domain.Ticket;
 import de.schulung.tickets.domain.TicketCreatedEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
+import lombok.extern.java.Log;
 
-import java.util.logging.Logger;
 
 /**
  * Reacts to what happens to tickets and writes it to the log. The
@@ -13,15 +13,13 @@ import java.util.logging.Logger;
  * the events. Another event (say, a deleted ticket) would get
  * another method here.
  */
+@Log
 @ApplicationScoped
 public class TicketEventLogger {
 
-  private static final Logger LOG = Logger
-      .getLogger(TicketEventLogger.class.getName());
-
   void logCreated(@Observes TicketCreatedEvent event) {
     Ticket ticket = event.ticket();
-    LOG.info(() -> "Ticket created: %s (%s)".formatted(
+    log.info(() -> "Ticket created: %s (%s)".formatted(
         ticket.getTitle(),
         ticket.getId()
     ));

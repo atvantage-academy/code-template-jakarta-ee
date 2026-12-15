@@ -2,6 +2,7 @@ package de.schulung.tickets.domain;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import lombok.Getter;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -15,18 +16,15 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 @ApplicationScoped
 public class DomainConfig {
 
-  // The priority of a new ticket if nobody gives one
+  // The priority of a new ticket if nobody gives one.
+  // @Getter: whoever injects this bean gets a proxy, whose own
+  // fields are empty - so call the method, not the field.
+  @Getter
   @Inject
   @ConfigProperty(
       name = "tickets.default-priority",
       defaultValue = "MEDIUM"
   )
   Ticket.Priority defaultPriority;
-
-  // A method, not the field: whoever injects this bean gets
-  // a proxy, whose own fields are empty.
-  public Ticket.Priority getDefaultPriority() {
-    return defaultPriority;
-  }
 
 }

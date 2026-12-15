@@ -100,7 +100,7 @@ Der Branch `solutions` führt alle Branches `loesung/…` zusammen. Wo zwei Lös
 | Thema | Im Gesamtstand |
 |---|---|
 | Speichern | Jakarta Data (`DataTicketSink`) statt des `JpaTicketSink`; Ändern und Löschen laufen ebenfalls darüber |
-| Mapper, Getter und Setter | erzeugt von MapStruct und Lombok; ohne Priorität gilt die Vorgabe aus MicroProfile Config |
+| Mapper, Getter, Setter und Logger | erzeugt von MapStruct und Lombok, auch in den Klassen der anderen Lösungen; `TicketDto` und `IdempotencyRecordId` sind Records; ohne Priorität gilt die Vorgabe aus MicroProfile Config |
 | Ereignisse | feuert der Interceptor (`@FireEvent`), nicht der `TicketService` selbst |
 | Ticket schließen | über `changeStatus`, denn die Lösung stammt aus der Zeit vor den Schichten |
 | Fehler der REST-API | Problem Details, auch für eine unbekannte zuständige Person; Fehler zum `Idempotency-Key` bleiben Text |
