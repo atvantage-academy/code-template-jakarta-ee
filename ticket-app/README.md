@@ -109,6 +109,40 @@ Was unter WildFly anders ist:
 | <http://localhost:9080/tickets> | Tickets als HTML (Servlets und JSP), Filter per `?status=` |
 | <http://localhost:9080/api/tickets> | REST-API (JSON) nach `vorlagen/openapi.yaml` |
 
+## Anlegen mit `Idempotency-Key`
+
+`POST /api/tickets` nimmt optional den Header `Idempotency-Key` an. Wiederholt ein Client die Anfrage mit demselben Schlüssel und denselben Daten – etwa nach einem Abbruch –, entsteht kein zweites Ticket: Die Antwort ist dieselbe wie beim ersten Mal (`201`, gleiche `Location`, gleiches Ticket). Derselbe Schlüssel mit anderen Daten ergibt `422`, eine gleichzeitige Anfrage mit demselben Schlüssel `409`. Ohne den Header legt jede Anfrage ein neues Ticket an – `createTicket` trägt dafür ausdrücklich `@Idempotent(operation = "create-ticket", required = false)`. Ein Schlüssel gilt nur zusammen mit seiner Operation: Operation und Schlüssel bilden gemeinsam den Primärschlüssel der Tabelle `IDEMPOTENCY_KEYS`. Ohne `operation` nähme der Interceptor den Methodennamen – die Operation ausdrücklich anzugeben, ist dringend empfohlen, sonst macht eine Umbenennung alle gespeicherten Schlüssel ungültig. Der Standard ist `required = true`: Fehlt der Header an einer solchen Methode, antwortet die API mit `400`. Eine Anfrage, die scheitert (etwa `400`), verbraucht den Schlüssel nicht.
+
+Lege ein Ticket mit Schlüssel an – und schicke denselben Befehl danach ein zweites Mal:
+
+```bash
+curl -i -H "Content-Type: application/json" -H "Idempotency-Key: demo-1" -d '{"title":"Drucker defekt"}' http://localhost:9080/api/tickets
+```
+
+Schicke denselben Schlüssel mit einem anderen Titel – die Antwort ist `422`:
+
+```bash
+curl -i -H "Content-Type: application/json" -H "Idempotency-Key: demo-1" -d '{"title":"Scanner defekt"}' http://localhost:9080/api/tickets
+```
+
+Wo was liegt:
+
+| Paket | Klassen | Aufgabe |
+|---|---|---|
+| `shared.idempotency` | `@Idempotent`, `IdempotencyInterceptor` | Der Mechanismus, unabhängig von HTTP und Tickets: eine markierte Methode nur einmal je Schlüssel ausführen, eine Wiederholung mit dem gespeicherten Ergebnis beantworten |
+| `shared.idempotency` | `IdempotencyKeyHolder` | Quelle des Schlüssels für den aktuellen Aufruf (`@RequestScoped`) – wer eine Anfrage entgegennimmt, füllt ihn |
+| `shared.idempotency` | `IdempotentExecution`, `IdempotentResultMapper` | Port zum Speichern (umgesetzt in `persistence`); Strategie, ein Ergebnis in Text zu wandeln und zurück |
+| `shared.idempotency` | `Fingerprint` (mit `@Fingerprint.Ignore`), `IdempotencyKeyException` | Fingerabdruck aller Argumente außer den mit `@Fingerprint.Ignore` markierten (etwa `UriInfo`); Schlüssel fehlt, wiederverwendet oder in Arbeit – ohne Statuscode |
+| `boundary.rest.idempotency` | `IdempotencyKeyFilter` | liest den Header bei jeder Anfrage in den Holder |
+| `boundary.rest.idempotency` | `ResponseResultMapper`, `RecordedResponse` | speichert eine `Response` (Status, `Location`, JSON) und baut sie wieder auf |
+| `boundary.rest.idempotency` | `IdempotencyKeyExceptionMapper` | `400`, `422` bzw. `409` – die Statuscodes sind eine Entscheidung der API |
+| `persistence` | `JpaIdempotentExecution` | setzt den Port um – wie `JpaTicketSink` den `TicketSink` – und öffnet die Transaktion, in der Ticket und Schlüssel gemeinsam gespeichert werden |
+| `persistence` | `IdempotencyRecordEntity`, `IdempotencyRecordId`, `IdempotencyRecords` | die Tabelle `IDEMPOTENCY_KEYS`, Primärschlüssel aus Operation und Schlüssel |
+
+`@Idempotent` steht an der Ressourcen-Methode: Dass `POST /api/tickets` wiederholt werden darf, ist eine Entscheidung der API. Am `TicketService` wäre es eine fachliche – dann müsste jeder Weg zum Anlegen (auch die Servlets) den Holder füllen.
+
+Die Domäne ist unverändert: Idempotenz ist hier eine Eigenschaft der HTTP-API, keine Fachlichkeit. `JpaIdempotentExecutionTest` prüft die Entscheidungen des Adapters mit Mockito, `IdempotencyInterceptorTest` den Interceptor ohne Header (Pflicht oder nicht), `IdempotencyIT` das Zusammenspiel gegen den laufenden Server.
+
 ## Log
 
 Jedes neue Ticket meldet der `TicketService` als Ereignis (`TicketCreatedEvent`); der `TicketEventLogger` schreibt es ins Log: `Ticket created: «Titel» («ID»)`. Der Integrationstest `TicketEventLoggerIT` sucht diese Zeile in der Logdatei des Servers; den Pfad legt das Maven-Profil fest (`server.log`): Maven übergibt ihn als System-Property (`mvn verify`, Dev-Modus) und schreibt ihn in `src/test/resources/it.properties` – so findet ihn der Test auch aus der IDE. Der Test liest nur, was während des Tests dazukommt, und wartet mit Awaitility auf die Zeile, weil der Server sein Log asynchron schreibt. Der `TicketEventLoggerWeldTest` prüft den Logger ohne Server im CDI-Container (Weld) und fängt die Meldung mit der JUnit-Extension `CaptureOutput` ab. Unter Liberty steht die Zeile in `target/liberty/wlp/usr/servers/defaultServer/logs/messages.log` – die Konsole zeigt erst ab der Stufe AUDIT (`consoleLogLevel`), INFO nicht. Unter WildFly erscheint sie in der Konsole und in `target/server/standalone/log/server.log`.

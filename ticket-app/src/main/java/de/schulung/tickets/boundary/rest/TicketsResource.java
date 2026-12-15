@@ -2,6 +2,8 @@ package de.schulung.tickets.boundary.rest;
 
 import de.schulung.tickets.domain.Ticket;
 import de.schulung.tickets.domain.TicketService;
+import de.schulung.tickets.shared.idempotency.Fingerprint;
+import de.schulung.tickets.shared.idempotency.Idempotent;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -59,9 +61,33 @@ public class TicketsResource {
 
   // @Valid: Jakarta REST validates the body before the method runs; a violation becomes a
   // ConstraintViolationException, which ConstraintViolationExceptionMapper turns into 400.
+  //
+  // @Idempotent: with an Idempotency-Key header, a repetition creates no second ticket -
+  // the IdempotencyInterceptor answers it with the first response. The method does not
+  // know the header; the IdempotencyKeyFilter reads it. required = false: the frontend
+  // and other clients may still create tickets without a key, as before.
+  //
+  // operation = "create-ticket": the key counts only for creating tickets - a client may
+  // use the same key for another operation. Given explicitly: the default would be the
+  // name of the method, and renaming it would invalidate every stored key.
+  //
+  // The annotation could also stand at TicketService.create - the interceptor works in
+  // any layer. There, idempotency would be a decision of the business: every way of
+  // creating a ticket would need a key, and every boundary would have to fill the
+  // IdempotencyKeyHolder its own way - the servlets with a servlet filter (from a header
+  // or a form field), a batch step itself. Here it is a decision of the API: this
+  // operation of the REST API may be repeated - and only this one, with the key from
+  // the IdempotencyKeyFilter.
   @POST
   @Consumes(MediaType.APPLICATION_JSON)
-  public Response createTicket(@Valid @NotNull TicketDto ticket, @Context UriInfo uriInfo) {
+  //
+  // @Fingerprint.Ignore: all parameters make up the fingerprint of the request, except this
+  // one - UriInfo is no data of it.
+  @Idempotent(operation = "create-ticket", required = false)
+  public Response createTicket(
+      @Valid @NotNull TicketDto ticket,
+      @Fingerprint.Ignore @Context UriInfo uriInfo
+  ) {
     Ticket created = ticketService.create(mapper.toDomain(ticket));
     URI location = uriInfo.getAbsolutePathBuilder()
         .path(String.valueOf(created.getId()))

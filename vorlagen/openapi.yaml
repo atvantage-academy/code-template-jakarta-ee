@@ -41,6 +41,31 @@ paths:
       tags: [tickets]
       operationId: createTicket
       summary: Ein Ticket anlegen
+      description: |
+        Mit dem Header `Idempotency-Key` darf ein Client die Anfrage wiederholen, etwa
+        nach einem Abbruch: Mit demselben Schlüssel und denselben Daten entsteht kein
+        zweites Ticket, die Antwort ist dieselbe wie beim ersten Mal. Ohne den Header
+        legt jede Anfrage ein neues Ticket an.
+      parameters:
+        # Der Name ohne „X-“: RFC 6648 rät seit 2012 von diesem Präfix für neue Header ab.
+        # „Idempotency-Key“ stammt aus dem Entwurf der IETF-Arbeitsgruppe httpapi
+        # (draft-ietf-httpapi-idempotency-key-header, noch kein RFC) und ist so bei
+        # Stripe, PayPal und anderen APIs verbreitet. Von dort auch die Statuscodes:
+        # 422 für einen Schlüssel mit anderen Daten, 409 für eine laufende Anfrage.
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: |
+            Ein Schlüssel, den der Client für diese eine Anfrage wählt und bei einer
+            Wiederholung erneut sendet – etwa die Nummer eines Datensatzes, den er
+            übernimmt. Er muss aus den Daten folgen, nicht für jeden Versuch neu
+            entstehen.
+            Er gilt nur für diese Operation (Tickets anlegen); derselbe Schlüssel
+            darf für eine andere Operation verwendet werden.
+          schema:
+            type: string
+            maxLength: 255
+          example: legacy-import:4711
       requestBody:
         required: true
         content:
@@ -62,6 +87,20 @@ paths:
                 $ref: '#/components/schemas/Ticket'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Eine Anfrage mit demselben `Idempotency-Key` läuft gerade.
+          content:
+            text/plain:
+              schema:
+                type: string
+        '422':
+          description: |
+            Der `Idempotency-Key` wurde schon für eine Anfrage mit anderen Daten
+            verwendet. Es wurde nichts angelegt.
+          content:
+            text/plain:
+              schema:
+                type: string
   /tickets/{id}:
     parameters:
       - name: id
