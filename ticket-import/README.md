@@ -7,7 +7,7 @@ Eine zweite Anwendung neben der Ticket-App: Sie übernimmt die Tickets eines Alt
 - JDK 21
 - ein installiertes Maven 3.9 oder neuer – bewusst ohne Wrapper (`mvnw`)
 - Port 9082 frei (unter WildFly zusätzlich 9992)
-- für einen echten Import: die Ticket-App im Stand der Lösung „Idempotenz“ auf Port 9080
+- für einen echten Import: die Ticket-App aus diesem Stand auf Port 9080
 - keine Container: Docker oder Podman braucht die Anwendung nicht – nur, wer sie als Container-Image starten will (siehe unten)
 
 Alle Befehle laufen im Ordner `ticket-import/`.
@@ -75,7 +75,7 @@ Starte die Anwendung im Dev-Modus:
 mvn liberty:dev
 ```
 
-Sie läuft unter <http://localhost:9082/> und spricht die Ticket-App unter `http://localhost:9080/api` an. Die Adresse steht in `META-INF/microprofile-config.properties`; von außen überschreibt sie die Umgebungsvariable `TICKET_API_MP_REST_URL`. Die Integrationstests laufen nur mit `mvn verify`, nicht im Dev-Modus: Dort fehlt ihnen WireMock als Gegenüber.
+Sie läuft unter <http://localhost:9082/> und spricht die Ticket-App unter `http://localhost:9080/api` an. Die Adresse steht in `META-INF/microprofile-config.properties`; von außen überschreibt sie die Umgebungsvariable `TICKET_API_MP_REST_URL`. Anlegen darf dort nur die Rolle `agent`, deshalb schickt der Import ein JWT mit (`ticket-api.token` in derselben Datei, von außen `TICKET_API_TOKEN`) – ein Schulungs-Token, signiert mit dem Schulungsschlüssel der Ticket-App. Die Integrationstests laufen nur mit `mvn verify`, nicht im Dev-Modus: Dort fehlt ihnen WireMock als Gegenüber.
 
 Baue das WAR und starte den Server im Vordergrund – **Strg+C** beendet ihn:
 

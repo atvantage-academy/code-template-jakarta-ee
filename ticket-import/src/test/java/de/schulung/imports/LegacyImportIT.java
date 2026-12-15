@@ -110,6 +110,23 @@ class LegacyImportIT {
   }
 
   @Test
+  void sendsTheTokenToTheTicketApp() throws IOException {
+    Path file = csv("token.csv", List.of(
+        "IT-TOKEN-1;Drucker streikt;;NEU;2;"));
+
+    awaitStatus(
+        start("{\"file\": \"%s\"}".formatted(file)),
+        "COMPLETED");
+
+    ticketApp.verify(postRequestedFor(
+        urlEqualTo("/api/tickets"))
+        .withHeader("Idempotency-Key",
+            equalTo("legacy-import:IT-TOKEN-1"))
+        .withHeader("Authorization",
+            matching("Bearer .+\\..+\\..+")));
+  }
+
+  @Test
   void importsTheValidTicketsAndSkipsTheBrokenOnes()
       throws IOException {
     Path file = csv("mixed.csv", List.of(

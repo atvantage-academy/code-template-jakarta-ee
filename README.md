@@ -4,6 +4,11 @@ Dieses Repository hält die **Musterlösungen** zu den Übungen der Schulung „
 MicroProfile mit Open Liberty“ der ATVANTAGE Academy. Die Übungen selbst stehen in der
 Lernenden-Unterlage.
 
+> **Das ist der Branch `solutions`: alle Lösungen in einem Stand**, auch die Wiederholungen,
+> „Clean Code“, der Wahlpool zu MicroProfile, die Vertiefungen und die Zusätze. Gedacht zum
+> Herunterladen und Nachschlagen; keine Übung baut darauf auf. Was sich gegenüber den einzelnen
+> Lösungen unterscheidet, steht unter [„Alle Lösungen zusammen“](#alle-lösungen-zusammen).
+
 **Sieh hier erst nach, wenn Du es selbst versucht hast.** Der Wert einer Übung liegt im
 Suchen, nicht im Ergebnis – und im Kurs wird nach dem Weg gefragt, nicht nach der Lösung.
 
@@ -86,6 +91,25 @@ von `loesung/microprofile-config` ab, `loesung/batch-processing` von `loesung/id
 Sie übernimmt Tickets eines Altsystems aus einer CSV-Datei mit Jakarta Batch und legt sie über
 die REST-API der Ticket-App an. Die Docker-Lösung packt beide in Container-Images und startet
 sie zusammen (`compose.yaml`, siehe unten).
+
+## Alle Lösungen zusammen
+
+Der Branch `solutions` führt alle Branches `loesung/…` zusammen. Wo zwei Lösungen dieselbe Stelle
+ändern, gilt hier:
+
+| Thema | Im Gesamtstand |
+|---|---|
+| Speichern | Jakarta Data (`DataTicketSink`) statt des `JpaTicketSink`; Ändern und Löschen laufen ebenfalls darüber |
+| Mapper, Getter und Setter | erzeugt von MapStruct und Lombok; ohne Priorität gilt die Vorgabe aus MicroProfile Config |
+| Ereignisse | feuert der Interceptor (`@FireEvent`), nicht der `TicketService` selbst |
+| Ticket schließen | über `changeStatus`, denn die Lösung stammt aus der Zeit vor den Schichten |
+| Fehler der REST-API | Problem Details, auch für eine unbekannte zuständige Person; Fehler zum `Idempotency-Key` bleiben Text |
+| Zugriff | Anlegen **und** Ändern über die REST-API verlangen ein JWT mit der Rolle `agent`; der Import schickt ein Schulungs-Token mit, das Frontend keines |
+| Tests | laufen gegen den eigenen Testserver (Port 9180) und schicken Tokens mit |
+| Telemetry unter Liberty | steht in der `server.env` statt in der `bootstrap.properties` |
+
+`users-service/` hat kein Container-Image. Mit `docker compose` läuft die Ticket-App deshalb ohne
+ihn, und der Fallback aus Fault Tolerance nimmt jede zuständige Person ungeprüft an.
 
 ## Vorlagen
 
