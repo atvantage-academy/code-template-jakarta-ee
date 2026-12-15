@@ -37,21 +37,21 @@ Das **Job-Repository** liegt in einer eigenen H2-Datenbank unter `target/importd
 
 ## Testdaten erzeugen
 
-`tools/LegacyCsvGenerator.java` erzeugt eine CSV-Datei im Format des Altsystems, etwa 2 % der Zeilen absichtlich fehlerhaft. Java startet die Datei direkt, ohne Build.
+`tools/LegacyCsvGenerator.java` erzeugt eine CSV-Datei im Format des Altsystems, einige Zeilen davon absichtlich fehlerhaft. Java startet die Datei direkt, ohne Build.
 
-Erzeuge 1000 Tickets in `target/legacy-tickets.csv`:
+Erzeuge 1000 Tickets in `target/legacy-tickets.csv`, 20 davon fehlerhaft:
 
 ```bash
 java tools/LegacyCsvGenerator.java
 ```
 
-Erzeuge andere Daten – Anzahl, Startwert des Zufalls und Datei sind wählbar:
+Erzeuge andere Daten – `--rows` legt die Zahl der Tickets fest, `--broken`, wie viele davon fehlerhaft sind, `--seed` den Startwert des Zufalls und `--out` die Datei:
 
 ```bash
-java tools/LegacyCsvGenerator.java --rows 5000 --seed 7 --out target/gross.csv
+java tools/LegacyCsvGenerator.java --rows 10000 --broken 50 --out target/gross.csv
 ```
 
-Derselbe Startwert ergibt dieselben Tickets; die Fälligkeiten zählen ab heute.
+Derselbe Startwert ergibt dieselben Tickets; die Fälligkeiten zählen ab heute. Der Import überspringt jede fehlerhafte Zeile – ab 101 davon scheitert er (`skip-limit` in `legacy-import.xml`).
 
 ## Bauen
 
