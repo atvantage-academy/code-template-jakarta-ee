@@ -26,9 +26,9 @@ class TicketDatabaseIT {
 
   @BeforeAll
   static void setUp() {
-    RestAssured.baseURI = System.getProperty("app.url", "http://localhost:9080");
+    RestAssured.baseURI = TestServer.appUrl();
     connection = AssertDbConnectionFactory
-        .of(System.getProperty("db.url"), "sa", "")
+        .of(TestServer.dbUrl(), "sa", "")
         .create();
   }
 

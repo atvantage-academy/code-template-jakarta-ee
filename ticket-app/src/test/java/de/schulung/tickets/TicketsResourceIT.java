@@ -19,7 +19,7 @@ class TicketsResourceIT {
 
   @BeforeAll
   static void setUp() {
-    RestAssured.baseURI = System.getProperty("app.url", "http://localhost:9080");
+    RestAssured.baseURI = TestServer.appUrl();
   }
 
   // Creates a ticket over the API and returns its id.

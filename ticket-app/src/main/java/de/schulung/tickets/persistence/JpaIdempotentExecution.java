@@ -16,7 +16,7 @@ import static de.schulung.tickets.shared.idempotency.IdempotencyKeyException.Rea
 
 /**
  * Implements the port of shared.idempotency with Jakarta
- * Persistence - as JpaTicketSink implements the TicketSink of
+ * Persistence - as DataTicketSink implements the TicketSink of
  * the domain. The persistence may depend on shared: every
  * layer may. The other way round not: shared is used by every
  * layer, so it must not depend on the persistence - that is
