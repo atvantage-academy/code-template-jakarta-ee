@@ -9,7 +9,7 @@ mit Maven gebaut.
 - JDK 21
 - ein installiertes Maven 3.9 oder neuer – bewusst ohne Wrapper (`mvnw`)
 - Port 9080 frei (unter WildFly zusätzlich 9990)
-- keine Container: Docker oder Podman braucht die Anwendung nicht
+- keine Container: Docker oder Podman braucht die Anwendung nicht – nur, wer sie als Container-Image starten will (siehe unten)
 
 Alle Befehle laufen im Ordner `ticket-app/`.
 
@@ -100,6 +100,31 @@ Was unter WildFly anders ist:
 - Die Datenquelle steht in `src/main/config/wildfly/tickets-ds.xml` statt in der `server.xml`.
 - CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
 - Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
+
+## Als Container-Image
+
+Das `Dockerfile` baut die Anwendung mit Maven im Image und legt sie in einen Open Liberty
+(Stufe `liberty`) oder einen WildFly (Stufe `wildfly`). Die Datenbank liegt im Container unter
+`/data`. Zusammen mit dem Ticket-Import startet sie `compose.yaml` im Wurzelordner des
+Repositorys – siehe dessen `README.md`.
+
+Baue das Image mit Open Liberty:
+
+```bash
+docker build -t ticket-app .
+```
+
+Starte einen Container daraus:
+
+```bash
+docker run --rm -p 9080:9080 ticket-app
+```
+
+Baue das Image mit WildFly:
+
+```bash
+docker build --target wildfly -t ticket-app .
+```
 
 ## Adressen
 

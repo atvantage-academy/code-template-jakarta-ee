@@ -8,7 +8,7 @@ Eine zweite Anwendung neben der Ticket-App: Sie übernimmt die Tickets eines Alt
 - ein installiertes Maven 3.9 oder neuer – bewusst ohne Wrapper (`mvnw`)
 - Port 9082 frei (unter WildFly zusätzlich 9992)
 - für einen echten Import: die Ticket-App im Stand der Lösung „Idempotenz“ auf Port 9080
-- keine Container: Docker oder Podman braucht die Anwendung nicht
+- keine Container: Docker oder Podman braucht die Anwendung nicht – nur, wer sie als Container-Image starten will (siehe unten)
 
 Alle Befehle laufen im Ordner `ticket-import/`.
 
@@ -37,21 +37,21 @@ Das **Job-Repository** liegt in einer eigenen H2-Datenbank unter `target/importd
 
 ## Testdaten erzeugen
 
-`tools/LegacyCsvGenerator.java` erzeugt eine CSV-Datei im Format des Altsystems, etwa 2 % der Zeilen absichtlich fehlerhaft. Java startet die Datei direkt, ohne Build.
+`tools/LegacyCsvGenerator.java` erzeugt eine CSV-Datei im Format des Altsystems, einige Zeilen davon absichtlich fehlerhaft. Java startet die Datei direkt, ohne Build.
 
-Erzeuge 1000 Tickets in `target/legacy-tickets.csv`:
+Erzeuge 1000 Tickets in `target/legacy-tickets.csv`, 20 davon fehlerhaft:
 
 ```bash
 java tools/LegacyCsvGenerator.java
 ```
 
-Erzeuge andere Daten – Anzahl, Startwert des Zufalls und Datei sind wählbar:
+Erzeuge andere Daten – `--rows` legt die Zahl der Tickets fest, `--broken`, wie viele davon fehlerhaft sind, `--seed` den Startwert des Zufalls und `--out` die Datei:
 
 ```bash
-java tools/LegacyCsvGenerator.java --rows 5000 --seed 7 --out target/gross.csv
+java tools/LegacyCsvGenerator.java --rows 10000 --broken 50 --out target/gross.csv
 ```
 
-Derselbe Startwert ergibt dieselben Tickets; die Fälligkeiten zählen ab heute.
+Derselbe Startwert ergibt dieselben Tickets; die Fälligkeiten zählen ab heute. Der Import überspringt jede fehlerhafte Zeile – ab 101 davon scheitert er (`skip-limit` in `legacy-import.xml`).
 
 ## Bauen
 
@@ -100,6 +100,38 @@ Baue und teste alles mit WildFly:
 ```bash
 mvn -Pwildfly verify
 ```
+
+## Als Container-Image
+
+Das `Dockerfile` baut die Anwendung mit Maven im Image und legt sie in einen Open Liberty
+(Stufe `liberty`) oder einen WildFly (Stufe `wildfly`). Eine weitere Stufe erzeugt mit dem
+Generator 1000 Testdaten in `/imports/legacy-tickets.csv`; das Job-Repository liegt unter
+`/data`. Zusammen mit der Ticket-App startet sie `compose.yaml` im Wurzelordner des
+Repositorys – siehe dessen `README.md`.
+
+Baue das Image mit Open Liberty:
+
+```bash
+docker build -t ticket-import .
+```
+
+Baue das Image mit WildFly:
+
+```bash
+docker build --target wildfly -t ticket-import .
+```
+
+Kopiere eigene Testdaten in den laufenden Container von compose – danach ist der Pfad
+`/imports/gross.csv`:
+
+```bash
+docker compose cp target/gross.csv ticket-import:/imports/gross.csv
+```
+
+**Wird der Container mitten im Import beendet,** läuft `afterJob()` nicht. Liberty setzt die
+verwaiste Ausführung beim nächsten Start auf `FAILED`; WildFly lässt sie auf `STARTED` und
+setzt sie erst beim Neustart (`…/restart`) auf `FAILED`. In beiden Fällen macht der Neustart
+nach dem letzten Checkpoint weiter.
 
 ## Einen Import ausführen
 

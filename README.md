@@ -81,10 +81,11 @@ einer anderen auf:
 REST Client und Fault Tolerance bringen einen zweiten Dienst mit, `users-service/`.
 
 **Der Block „Zusatz: Batch und Docker“** baut aufeinander auf: `loesung/idempotenz` zweigt
-von `loesung/microprofile-config` ab, `loesung/batch-processing` von `loesung/idempotenz`. Die
-Batch-Lösung bringt eine zweite Anwendung mit, `ticket-import/`: Sie übernimmt Tickets eines
-Altsystems aus einer CSV-Datei mit Jakarta Batch und legt sie über die REST-API der
-Ticket-App an.
+von `loesung/microprofile-config` ab, `loesung/batch-processing` von `loesung/idempotenz`, `loesung/docker` von
+`loesung/batch-processing`. Die Batch-Lösung bringt eine zweite Anwendung mit, `ticket-import/`:
+Sie übernimmt Tickets eines Altsystems aus einer CSV-Datei mit Jakarta Batch und legt sie über
+die REST-API der Ticket-App an. Die Docker-Lösung packt beide in Container-Images und startet
+sie zusammen (`compose.yaml`, siehe unten).
 
 ## Vorlagen
 
@@ -111,7 +112,7 @@ starten, nach dem Bauen starten und was das Thema der Übung dazu braucht. Das W
 
 Voraussetzungen: **JDK 21** und ein **installiertes Maven** (3.9 oder neuer) – bewusst ohne
 Wrapper. Container (Docker, Podman) braucht es **nicht**: Die Datenbank ist H2 als Datei unter
-`ticket-app/target/`.
+`ticket-app/target/`. Nur der Block „Zusatz: Batch und Docker“ bringt zuletzt Container mit.
 
 Starte die Anwendung im Dev-Modus (Hot Reload, Tests auf Tastendruck):
 
@@ -123,4 +124,40 @@ Baue sie und führe alle Tests aus:
 
 ```bash
 cd ticket-app && mvn verify
+```
+
+## Mit Docker (Zusatz)
+
+Ab `loesung/docker` hat jedes der beiden Projekte ein `Dockerfile`, und `compose.yaml` startet
+Ticket-App und Ticket-Import zusammen. Maven baut **im** Image – der Rechner braucht dafür
+nur Docker (mit Compose), kein JDK und kein Maven.
+
+Baue beide Images und starte beide Container:
+
+```bash
+docker compose up --build
+```
+
+Die Ticket-App läuft unter <http://localhost:9080/>, der Import unter <http://localhost:9082/>.
+Der Import startet erst, wenn die Ticket-App antwortet (`healthcheck`, `depends_on`), und
+erreicht sie unter ihrem Dienstnamen: `http://ticket-app:9080/api`.
+
+Stoße den Import an – das Image bringt 1000 Testdaten in `/imports/legacy-tickets.csv` mit:
+
+```bash
+curl -i -H 'Content-Type: application/json' -d '{"file": "/imports/legacy-tickets.csv"}' http://localhost:9082/api/imports
+```
+
+Starte beide mit WildFly statt Open Liberty:
+
+```bash
+SERVER=wildfly docker compose up --build
+```
+
+`SERVER` wählt die Stufe des `Dockerfile` (`target`), Standard ist `liberty`. Die Datenbanken
+liegen in den Volumes `ticket-data` und `import-data` und überstehen einen Neustart der
+Container. Halte beide an und entferne auch die Volumes:
+
+```bash
+docker compose down -v
 ```
