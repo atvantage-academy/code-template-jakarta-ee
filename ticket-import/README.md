@@ -149,7 +149,7 @@ curl http://localhost:9082/api/imports/1
 
 `read`, `skipped`, `written`, `commits` und `rollbacks` zählen je Ausführung; `rejected` zählt die von der Ticket-App abgelehnten Tickets über alle Ausführungen dieses Imports. Wer übersprungen oder abgelehnt wurde, steht im Log des Servers.
 
-Mehr als 100 übersprungene Zeilen je Ausführung lassen den Import scheitern (`FAILED`, im Log `Failure in Read-Process-Write Loop`) – so viele Fehler deuten auf eine falsche Datei hin. Bei 10 000 Zeilen mit 2 % Fehlern ist die Grenze erreicht. `skipLimit` setzt sie höher; ein Neustart (`…/restart`) zählt von vorn und macht nach dem letzten Checkpoint weiter:
+Mehr als 100 übersprungene Zeilen je Ausführung lassen den Import scheitern (`FAILED`, im Log `Failure in Read-Process-Write Loop`) – so viele Fehler deuten auf eine falsche Datei hin. Bei 10 000 Zeilen mit 2 % Fehlern ist die Grenze erreicht. Ein Neustart (`…/restart`) zählt von vorn und macht nach dem letzten Checkpoint weiter. Oder Du setzt die Grenze mit `skipLimit` gleich höher:
 
 ```bash
 curl -i -H 'Content-Type: application/json' -d "{\"file\": \"$(pwd)/target/gross.csv\", \"skipLimit\": 1000}" http://localhost:9082/api/imports
