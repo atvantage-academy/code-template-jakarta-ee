@@ -1,0 +1,46 @@
+# Ticket app and ticket import, started together:
+#
+#   docker compose up --build
+#
+# With WildFly instead of Open Liberty:
+#
+#   SERVER=wildfly docker compose up --build
+
+name: tickets
+
+services:
+
+  ticket-app:
+    build:
+      context: ticket-app
+      target: ${SERVER:-liberty}
+    ports:
+      - "9080:9080"
+    volumes:
+      - ticket-data:/data
+    # Ready once the API answers - the import waits for it
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:9080/api/tickets"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  ticket-import:
+    build:
+      context: ticket-import
+      target: ${SERVER:-liberty}
+    ports:
+      - "9082:9082"
+    environment:
+      # The service name is the host name in the network of compose
+      TICKET_API_MP_REST_URL: http://ticket-app:9080/api
+    volumes:
+      - import-data:/data
+    depends_on:
+      ticket-app:
+        condition: service_healthy
+
+volumes:
+  ticket-data:
+  import-data:
