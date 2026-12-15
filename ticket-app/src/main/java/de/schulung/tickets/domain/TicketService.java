@@ -69,6 +69,13 @@ public class TicketService {
         });
   }
 
+  /**
+   * Sets the ticket to DONE. Returns false if there is no ticket with this id.
+   */
+  public boolean close(UUID id) {
+    return changeStatus(id, Ticket.Status.DONE).isPresent();
+  }
+
   public boolean delete(UUID id) {
     return sink.deleteById(id);
   }

@@ -36,6 +36,12 @@
           <input type="hidden" name="id" value="${ticket.id}">
           <button type="submit">Löschen</button>
         </form>
+        <c:if test="${ticket.status != 'DONE'}">
+          <form action="close-ticket" method="post">
+            <input type="hidden" name="id" value="${ticket.id}">
+            <button type="submit">Schließen</button>
+          </form>
+        </c:if>
       </td>
     </tr>
   </c:forEach>
