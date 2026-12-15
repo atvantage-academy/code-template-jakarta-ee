@@ -200,3 +200,7 @@ TICKETS_DEFAULT_PRIORITY=HIGH
 ```
 
 Die Integrationstests erwarten die Vorgabe `MEDIUM` – nimm die Zeile vor `mvn verify` wieder heraus.
+
+## Lombok und MapStruct
+
+Getter, Setter und Mapper entstehen beim Übersetzen (Annotation Processing). In der IDE braucht Lombok Unterstützung – in IntelliJ IDEA eingebaut, in Eclipse als Plugin. Die erzeugten Mapper liegen nach dem Bauen unter `target/generated-sources/annotations`.
