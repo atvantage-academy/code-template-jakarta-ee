@@ -37,21 +37,21 @@ Das **Job-Repository** liegt in einer eigenen H2-Datenbank unter `target/importd
 
 ## Testdaten erzeugen
 
-`tools/LegacyCsvGenerator.java` erzeugt eine CSV-Datei im Format des Altsystems, etwa 2 % der Zeilen absichtlich fehlerhaft. Java startet die Datei direkt, ohne Build.
+`tools/LegacyCsvGenerator.java` erzeugt eine CSV-Datei im Format des Altsystems, einige Zeilen davon absichtlich fehlerhaft. Java startet die Datei direkt, ohne Build.
 
-Erzeuge 1000 Tickets in `target/legacy-tickets.csv`:
+Erzeuge 1000 Tickets in `target/legacy-tickets.csv`, 20 davon fehlerhaft:
 
 ```bash
 java tools/LegacyCsvGenerator.java
 ```
 
-Erzeuge andere Daten – Anzahl, Startwert des Zufalls und Datei sind wählbar:
+Erzeuge andere Daten – `--rows` legt die Zahl der Tickets fest, `--broken`, wie viele davon fehlerhaft sind, `--seed` den Startwert des Zufalls und `--out` die Datei:
 
 ```bash
-java tools/LegacyCsvGenerator.java --rows 10000 --out target/gross.csv
+java tools/LegacyCsvGenerator.java --rows 10000 --broken 250 --out target/gross.csv
 ```
 
-Derselbe Startwert ergibt dieselben Tickets; die Fälligkeiten zählen ab heute.
+Derselbe Startwert ergibt dieselben Tickets; die Fälligkeiten zählen ab heute. Der Import überspringt jede fehlerhafte Zeile – ab 101 davon scheitert er, wenn Du die Grenze nicht mit `skipLimit` höher setzt (siehe „Einen Import ausführen“).
 
 ## Bauen
 
@@ -149,7 +149,7 @@ curl http://localhost:9082/api/imports/1
 
 `read`, `skipped`, `written`, `commits` und `rollbacks` zählen je Ausführung; `rejected` zählt die von der Ticket-App abgelehnten Tickets über alle Ausführungen dieses Imports. Wer übersprungen oder abgelehnt wurde, steht im Log des Servers.
 
-Mehr als 100 übersprungene Zeilen je Ausführung lassen den Import scheitern (`FAILED`, im Log `Failure in Read-Process-Write Loop`) – so viele Fehler deuten auf eine falsche Datei hin. Bei 10 000 Zeilen mit 2 % Fehlern ist die Grenze erreicht. Ein Neustart (`…/restart`) zählt von vorn und macht nach dem letzten Checkpoint weiter. Oder Du setzt die Grenze mit `skipLimit` gleich höher:
+Mehr als 100 übersprungene Zeilen je Ausführung lassen den Import scheitern (`FAILED`, im Log `Failure in Read-Process-Write Loop`) – so viele Fehler deuten auf eine falsche Datei hin. Ein Neustart (`…/restart`) zählt von vorn und macht nach dem letzten Checkpoint weiter. Oder Du setzt die Grenze mit `skipLimit` gleich höher:
 
 ```bash
 curl -i -H 'Content-Type: application/json' -d "{\"file\": \"$(pwd)/target/gross.csv\", \"skipLimit\": 1000}" http://localhost:9082/api/imports

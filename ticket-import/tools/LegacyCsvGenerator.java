@@ -14,15 +14,18 @@ import java.util.Random;
  * from source, without a build.
  * <pre>
  * java tools/LegacyCsvGenerator.java
- * java tools/LegacyCsvGenerator.java --rows 5000 --seed 7
+ * java tools/LegacyCsvGenerator.java --rows 10000 --broken 101
  * </pre>
- * Options: --rows (default 1000), --seed (default 42) and
- * --out (default target/legacy-tickets.csv). The same seed
- * gives the same tickets; due dates count from today.
+ * Options: --rows (default 1000), --broken (default 20),
+ * --seed (default 42) and --out (default
+ * target/legacy-tickets.csv). The same seed gives the same
+ * tickets; due dates count from today.
  * <p>
- * About 2 % of the lines are broken on purpose, as in real
+ * Exactly --broken lines are broken on purpose, as in real
  * life: no title, an unknown status, an impossible date, a
- * semicolon in the description.
+ * semicolon in the description. The import skips each of
+ * them. They are spread over the file; all other lines stay
+ * the same, however many are broken.
  */
 public class LegacyCsvGenerator {
 
@@ -53,30 +56,49 @@ public class LegacyCsvGenerator {
 
   public static void main(String[] args) throws IOException {
     int rows = 1000;
+    Integer brokenOption = null;
     long seed = 42;
     Path out = Path.of("target", "legacy-tickets.csv");
     for (int i = 0; i + 1 < args.length; i += 2) {
       switch (args[i]) {
         case "--rows" -> rows = Integer.parseInt(args[i + 1]);
+        case "--broken" ->
+            brokenOption = Integer.valueOf(args[i + 1]);
         case "--seed" -> seed = Long.parseLong(args[i + 1]);
         case "--out" -> out = Path.of(args[i + 1]);
         default -> throw new IllegalArgumentException(
             "unknown option " + args[i]);
       }
     }
+    // A number, not a percentage: so you can hit the skip
+    // limit of the job exactly.
+    int broken = brokenOption == null
+        ? Math.min(20, rows)
+        : brokenOption;
+    if (broken < 0 || broken > rows) {
+      throw new IllegalArgumentException(
+          "--broken must be between 0 and " + rows);
+    }
     Random random = new Random(seed);
+    // Its own source of random numbers: what is broken must
+    // not change the other tickets.
+    Random breaking = new Random(seed);
     LocalDate today = LocalDate.now();
     if (out.getParent() != null) {
       Files.createDirectories(out.getParent());
     }
-    int broken = 0;
+    int remaining = broken;
     try (PrintWriter writer = new PrintWriter(
         Files.newBufferedWriter(out, StandardCharsets.UTF_8))) {
       writer.println(HEADER);
       for (int n = 1; n <= rows; n++) {
-        boolean breakIt = random.nextInt(100) < 2;
-        broken += breakIt ? 1 : 0;
-        writer.println(line(n, random, today, breakIt));
+        // Of the lines that are left, as many as are still
+        // to be broken - in the end, it is exactly --broken
+        boolean breakIt =
+            breaking.nextInt(rows - n + 1) < remaining;
+        remaining -= breakIt ? 1 : 0;
+        writer.println(line(
+            n, random, today, breakIt ? breaking : null));
       }
     }
     System.out.printf("%d tickets, %d of them broken: %s%n",
@@ -87,7 +109,7 @@ public class LegacyCsvGenerator {
       int n,
       Random random,
       LocalDate today,
-      boolean breakIt
+      Random breaking // null: the line is fine
   ) {
     String id = "ALT-%06d".formatted(n);
     String title = pick(random, THINGS) + " "
@@ -100,8 +122,10 @@ public class LegacyCsvGenerator {
     String priority = List.of("", "1", "2", "2", "3")
         .get(random.nextInt(5));
     String dueDate = dueDate(random, today);
-    if (breakIt) {
-      switch (random.nextInt(4)) {
+    if (breaking != null) {
+      // The import ignores done tickets before it checks them
+      status = "NEU";
+      switch (breaking.nextInt(4)) {
         case 0 -> title = "";
         case 1 -> status = "WARTEND";
         case 2 -> dueDate = "31.02." + (today.getYear() + 1);
