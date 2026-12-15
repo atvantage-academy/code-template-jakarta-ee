@@ -1,5 +1,6 @@
 package de.schulung.tickets.domain;
 
+import de.schulung.tickets.shared.interceptors.FireEventInterceptor;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.Produces;
@@ -8,6 +9,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.hibernate.validator.cdi.ValidationExtension;
 import org.jboss.weld.junit5.auto.AddBeanClasses;
+import org.jboss.weld.junit5.auto.AddEnabledInterceptors;
 import org.jboss.weld.junit5.auto.AddExtensions;
 import org.jboss.weld.junit5.auto.EnableAutoWeld;
 import org.junit.jupiter.api.Test;
@@ -40,6 +42,8 @@ import static org.mockito.Mockito.when;
 })
 // Bean Validation for CDI beans: registers the interceptor for method validation.
 @AddExtensions(ValidationExtension.class)
+// The event comes from the interceptor: without it, no event.
+@AddEnabledInterceptors(FireEventInterceptor.class)
 @ExtendWith(MockitoExtension.class)
 class TicketServiceWeldTest {
 

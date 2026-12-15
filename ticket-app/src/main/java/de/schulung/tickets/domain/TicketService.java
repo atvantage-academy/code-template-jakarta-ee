@@ -1,7 +1,8 @@
 package de.schulung.tickets.domain;
 
+import de.schulung.tickets.shared.interceptors.FireEvent;
+import de.schulung.tickets.shared.interceptors.LogPerformance;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -16,6 +17,7 @@ import java.util.stream.Stream;
  * tickets are stored - and gets it injected, so a test can pass a mock.
  */
 @ApplicationScoped
+@LogPerformance
 public class TicketService {
 
   @Inject
@@ -25,10 +27,6 @@ public class TicketService {
   // code.
   @Inject
   DomainConfig config;
-
-  // Announces new tickets; who observes them, the service does not know.
-  @Inject
-  Event<TicketCreatedEvent> ticketCreated;
 
   public Stream<Ticket> findAll() {
     return sink.findAll();
@@ -48,14 +46,14 @@ public class TicketService {
 
   // The container validates the parameter before the method runs (method validation):
   // an invalid ticket leads to a ConstraintViolationException.
+  // The interceptor announces the new ticket: new TicketCreatedEvent(result).
+  @FireEvent(TicketCreatedEvent.class)
   public Ticket create(@Valid @NotNull Ticket ticket) {
     ticket.setCreatedAt(LocalDateTime.now());
     if (ticket.getPriority() == null) {
       ticket.setPriority(config.getDefaultPriority());
     }
-    Ticket created = sink.save(ticket);
-    ticketCreated.fire(new TicketCreatedEvent(created));
-    return created;
+    return sink.save(ticket);
   }
 
   /**
