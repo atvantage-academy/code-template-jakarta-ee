@@ -68,4 +68,8 @@ public class TicketService {
           return sink.update(ticket);
         });
   }
+
+  public boolean delete(UUID id) {
+    return sink.deleteById(id);
+  }
 }

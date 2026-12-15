@@ -73,4 +73,15 @@ public class JpaTicketSink implements TicketSink {
     TicketEntity entity = entityManager.merge(mapper.toEntity(ticket));
     return mapper.toDomain(entity);
   }
+
+  @Override
+  @Transactional
+  public boolean deleteById(UUID id) {
+    TicketEntity entity = entityManager.find(TicketEntity.class, id);
+    if (entity == null) {
+      return false;
+    }
+    entityManager.remove(entity);
+    return true;
+  }
 }

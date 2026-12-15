@@ -145,4 +145,15 @@ class TicketServiceTest {
     assertThat(service.changeStatus(id, Ticket.Status.DONE))
         .isEmpty();
   }
+
+  @Test
+  void deleteAsksTheSink() {
+    UUID id = UUID.randomUUID();
+    when(sink.deleteById(id))
+        .thenReturn(true);
+
+    assertThat(service.delete(id))
+        .isTrue();
+    verify(sink).deleteById(id);
+  }
 }

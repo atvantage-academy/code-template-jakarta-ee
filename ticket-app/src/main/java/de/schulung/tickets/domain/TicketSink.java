@@ -24,4 +24,9 @@ public interface TicketSink {
    * Stores the changes to an existing ticket.
    */
   Ticket update(Ticket ticket);
+
+  /**
+   * Deletes the ticket. Returns false if there is no ticket with this id.
+   */
+  boolean deleteById(UUID id);
 }

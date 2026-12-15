@@ -21,7 +21,7 @@
 
 <table>
   <thead>
-  <tr><th>#</th><th>Titel</th><th>Status</th><th>Priorität</th><th>Fällig am</th></tr>
+  <tr><th>#</th><th>Titel</th><th>Status</th><th>Priorität</th><th>Fällig am</th><th></th></tr>
   </thead>
   <tbody>
   <c:forEach var="ticket" items="${tickets}">
@@ -31,10 +31,16 @@
       <td>${TicketLabels.status(ticket.status)}</td>
       <td>${TicketLabels.priority(ticket.priority)}</td>
       <td>${ticket.dueDate}</td>
+      <td>
+        <form action="delete-ticket" method="post">
+          <input type="hidden" name="id" value="${ticket.id}">
+          <button type="submit">Löschen</button>
+        </form>
+      </td>
     </tr>
   </c:forEach>
   <c:if test="${empty tickets}">
-    <tr><td colspan="5">Keine Tickets gefunden.</td></tr>
+    <tr><td colspan="6">Keine Tickets gefunden.</td></tr>
   </c:if>
   </tbody>
 </table>
