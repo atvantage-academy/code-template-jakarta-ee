@@ -103,6 +103,7 @@ Was unter WildFly anders ist:
 - CORS regelt `src/main/config/wildfly/undertow-handlers.conf` statt des Elements `cors` in der `server.xml`.
 - Umgebungsvariablen für die Konfiguration setzt der Block `<env>` des `wildfly-maven-plugin` in der `pom.xml` statt der `server.env`.
 - Jakarta Data: Das Profil übersetzt `WildFlyTicketRepository` als Repository – ohne `dataStore` und mit `@Find` statt Query by Method Name. Die Implementierung erzeugt Hibernate beim Übersetzen.
+- Health steht unter <http://localhost:9990/health>, am Verwaltungsport.
 
 ## Als Container-Image
 
@@ -137,6 +138,7 @@ docker build --target wildfly -t ticket-app .
 | <http://localhost:9080/tickets> | Tickets als HTML (Servlets und JSP), Filter per `?status=` |
 | <http://localhost:9080/api/tickets> | REST-API (JSON) nach `vorlagen/openapi.yaml` |
 | <http://localhost:9080/openapi/ui/> | die OpenAPI im Browser |
+| <http://localhost:9080/health/ready> | Readiness (und `/health/live`) |
 
 Fehler beschreibt die REST-API nach RFC 9457 als Problem Details (`application/problem+json`): 400 mit `violations` je ungültigem Feld, 404 bei einer unbekannten ID. Fehler zum `Idempotency-Key` (siehe unten) bleiben kurzer Text.
 

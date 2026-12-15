@@ -20,6 +20,10 @@ final class TestServer {
     return get("app.url");
   }
 
+  static String healthUrl() {
+    return get("health.url");
+  }
+
   static String dbUrl() {
     return get("db.url");
   }

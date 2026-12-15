@@ -21,6 +21,7 @@
     <lombok.version>1.18.48</lombok.version>
     <mapstruct.version>1.6.3</mapstruct.version>
     <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+    <microprofile-health-api.version>4.0.1</microprofile-health-api.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
     <rest-assured.version>7.0.0</rest-assured.version>
@@ -130,6 +131,12 @@
       <groupId>org.mapstruct</groupId>
       <artifactId>mapstruct</artifactId>
       <version>${mapstruct.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.microprofile.health</groupId>
+      <artifactId>microprofile-health-api</artifactId>
+      <version>${microprofile-health-api.version}</version>
+      <scope>provided</scope>
     </dependency>
     <!-- The JDBC driver belongs in the server, not in the WAR (see copyDependencies) -->
     <dependency>
@@ -321,6 +328,7 @@
             <configuration>
               <systemPropertyVariables>
                 <app.url>http://localhost:${test.http.port}</app.url>
+                <health.url>${test.health.url}</health.url>
                 <db.url>${test.db.url}</db.url>
                 <server.log>${test.server.log}</server.log>
               </systemPropertyVariables>
@@ -367,6 +375,9 @@
         <!-- Where Liberty logs (TicketEventLoggerIT) -->
         <server.log>${project.build.directory}/liberty/wlp/usr/servers/defaultServer/logs/messages.log</server.log>
         <test.server.log>${project.build.directory}/liberty/wlp/usr/servers/testServer/logs/messages.log</test.server.log>
+        <!-- Where MicroProfile Health answers: Liberty uses the port of the application -->
+        <health.url>http://localhost:${http.port}</health.url>
+        <test.health.url>http://localhost:${test.http.port}</test.health.url>
       </properties>
       <build>
         <pluginManagement>
@@ -459,6 +470,9 @@
         <server.log>${project.build.directory}/server/standalone/log/server.log</server.log>
         <!-- The test server runs from the same directory -->
         <test.server.log>${server.log}</test.server.log>
+        <!-- WildFly shows health on its management port -->
+        <health.url>http://localhost:9990</health.url>
+        <test.health.url>http://localhost:${test.management.port}</test.health.url>
       </properties>
       <dependencies>
         <!-- For the annotation processor; at runtime, WildFly brings Hibernate -->
@@ -493,6 +507,7 @@
                   <layer>microprofile-config</layer>
                   <layer>jakarta-data</layer>
                   <layer>microprofile-openapi</layer>
+                  <layer>microprofile-health</layer>
                   <layer>h2-driver</layer>
                   <layer>management</layer>
                 </layers>
