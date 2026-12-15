@@ -4,6 +4,8 @@ import de.schulung.tickets.domain.Ticket;
 import de.schulung.tickets.domain.TicketService;
 import de.schulung.tickets.shared.idempotency.Fingerprint;
 import de.schulung.tickets.shared.idempotency.Idempotent;
+import jakarta.annotation.security.PermitAll;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -42,7 +44,9 @@ public class TicketsResource {
   @Inject
   TicketDtoMapper mapper;
 
+  // Reading is open to everyone; creating and changing require the role "agent".
   @GET
+  @PermitAll
   public List<TicketDto> findTickets(@QueryParam("status") String status) {
     Stream<Ticket> tickets = status == null
         ? ticketService.findAll()
@@ -54,6 +58,7 @@ public class TicketsResource {
 
   @GET
   @Path("{id}")
+  @PermitAll
   public TicketDto findTicketById(@PathParam("id") UUID id) {
     return ticketService.findById(id)
         .map(mapper::toDto)
@@ -80,6 +85,7 @@ public class TicketsResource {
   // operation of the REST API may be repeated - and only this one, with the key from
   // the IdempotencyKeyFilter.
   @POST
+  @RolesAllowed("agent")
   @Consumes(MediaType.APPLICATION_JSON)
   //
   // @Fingerprint.Ignore: all parameters make up the fingerprint of the request, except this
@@ -100,6 +106,7 @@ public class TicketsResource {
 
   @PATCH
   @Path("{id}")
+  @RolesAllowed("agent")
   @Consumes(MediaType.APPLICATION_JSON)
   public TicketDto changeTicketStatus(@PathParam("id") UUID id, @Valid @NotNull StatusChangeDto change) {
     return ticketService.changeStatus(id, change.status())

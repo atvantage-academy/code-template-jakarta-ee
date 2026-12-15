@@ -17,6 +17,7 @@
     <feature>mpRestClient-4.0</feature>
     <feature>mpFaultTolerance-4.1</feature>
     <feature>mpTelemetry-2.1</feature>
+    <feature>mpJwt-2.1</feature>
   </featureManager>
 
   <!-- The ports: pom.xml sets them per server (bootstrapProperties) -
@@ -44,7 +45,7 @@
   <cors domain="/api"
         allowedOrigins="http://localhost:8000"
         allowedMethods="GET, POST, PATCH, DELETE, OPTIONS"
-        allowedHeaders="Accept, Content-Type"
+        allowedHeaders="Accept, Content-Type, Authorization"
         exposeHeaders="Location"
         maxAge="3600"/>
 

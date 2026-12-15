@@ -26,6 +26,7 @@
     <microprofile-fault-tolerance-api.version>4.1</microprofile-fault-tolerance-api.version>
     <wiremock.version>3.13.2</wiremock.version>
     <opentelemetry-instrumentation-annotations.version>2.34.0</opentelemetry-instrumentation-annotations.version>
+    <microprofile-jwt-auth-api.version>2.1</microprofile-jwt-auth-api.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
     <rest-assured.version>7.0.0</rest-assured.version>
@@ -159,6 +160,12 @@
       <groupId>io.opentelemetry.instrumentation</groupId>
       <artifactId>opentelemetry-instrumentation-annotations</artifactId>
       <version>${opentelemetry-instrumentation-annotations.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.microprofile.jwt</groupId>
+      <artifactId>microprofile-jwt-auth-api</artifactId>
+      <version>${microprofile-jwt-auth-api.version}</version>
       <scope>provided</scope>
     </dependency>
     <!-- The JDBC driver belongs in the server, not in the WAR (see copyDependencies) -->
@@ -418,6 +425,10 @@
               <configuration>
                 <!-- server.xml and what belongs to it -->
                 <configDirectory>src/main/config/liberty</configDirectory>
+                <!-- Adds our server.env to the one that Liberty generates instead of
+                     replacing it: that one holds the password of the key store,
+                     without which Liberty accepts no token (MicroProfile JWT) -->
+                <mergeServerEnv>true</mergeServerEnv>
                 <!-- liberty:package builds an executable JAR: server, configuration, application -->
                 <include>runnable</include>
                 <!-- The variables of server.xml for the server of dev mode -->
@@ -541,6 +552,7 @@
                   <layer>microprofile-rest-client</layer>
                   <layer>microprofile-fault-tolerance</layer>
                   <layer>microprofile-telemetry</layer>
+                  <layer>microprofile-jwt</layer>
                   <layer>h2-driver</layer>
                   <layer>management</layer>
                 </layers>

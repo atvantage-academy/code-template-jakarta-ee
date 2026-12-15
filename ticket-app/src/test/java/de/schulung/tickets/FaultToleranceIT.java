@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  */
 class FaultToleranceIT {
 
+  private static final String AGENT_TOKEN = JwtTokens.token("alice", "agent");
   private static final int USERS_PORT = 9081;
   private static WireMockServer usersService;
 
@@ -60,6 +61,7 @@ class FaultToleranceIT {
   @Test
   void slowUsersServiceDoesNotBlockTheTicketApp() {
     given()
+        .auth().oauth2(AGENT_TOKEN)
         .contentType(ContentType.JSON)
         .body("""
             { "title": "Test %s", "assignee": "slowpoke" }

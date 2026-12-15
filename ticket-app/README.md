@@ -105,6 +105,7 @@ Was unter WildFly anders ist:
 - Jakarta Data: Das Profil übersetzt `WildFlyTicketRepository` als Repository – ohne `dataStore` und mit `@Find` statt Query by Method Name. Die Implementierung erzeugt Hibernate beim Übersetzen.
 - Health steht unter <http://localhost:9990/health>, am Verwaltungsport.
 - Telemetry schalten die `otel.*`-Werte unter `<java-opts>` in der `pom.xml` ein – statt der `server.env`. Die Spans stehen in `target/server/standalone/log/server.log`.
+- Das Token verlangt `src/main/config/wildfly/web.xml`; `@RolesAllowed` allein prüft unter WildFly nur die Rolle.
 
 ## Als Container-Image
 
@@ -147,16 +148,16 @@ Fehler beschreibt die REST-API nach RFC 9457 als Problem Details (`application/p
 
 `POST /api/tickets` nimmt optional den Header `Idempotency-Key` an. Wiederholt ein Client die Anfrage mit demselben Schlüssel und denselben Daten – etwa nach einem Abbruch –, entsteht kein zweites Ticket: Die Antwort ist dieselbe wie beim ersten Mal (`201`, gleiche `Location`, gleiches Ticket). Derselbe Schlüssel mit anderen Daten ergibt `422`, eine gleichzeitige Anfrage mit demselben Schlüssel `409`. Ohne den Header legt jede Anfrage ein neues Ticket an – `createTicket` trägt dafür ausdrücklich `@Idempotent(operation = "create-ticket", required = false)`. Ein Schlüssel gilt nur zusammen mit seiner Operation: Operation und Schlüssel bilden gemeinsam den Primärschlüssel der Tabelle `IDEMPOTENCY_KEYS`. Ohne `operation` nähme der Interceptor den Methodennamen – die Operation ausdrücklich anzugeben, ist dringend empfohlen, sonst macht eine Umbenennung alle gespeicherten Schlüssel ungültig. Der Standard ist `required = true`: Fehlt der Header an einer solchen Methode, antwortet die API mit `400`. Eine Anfrage, die scheitert (etwa `400`), verbraucht den Schlüssel nicht.
 
-Lege ein Ticket mit Schlüssel an – und schicke denselben Befehl danach ein zweites Mal:
+Lege ein Ticket mit Schlüssel an (das Token dafür beschreibt „Tokens für die REST-API“) – und schicke denselben Befehl danach ein zweites Mal:
 
 ```bash
-curl -i -H "Content-Type: application/json" -H "Idempotency-Key: demo-1" -d '{"title":"Drucker defekt"}' http://localhost:9080/api/tickets
+curl -i -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" -H "Idempotency-Key: demo-1" -d '{"title":"Drucker defekt"}' http://localhost:9080/api/tickets
 ```
 
 Schicke denselben Schlüssel mit einem anderen Titel – die Antwort ist `422`:
 
 ```bash
-curl -i -H "Content-Type: application/json" -H "Idempotency-Key: demo-1" -d '{"title":"Scanner defekt"}' http://localhost:9080/api/tickets
+curl -i -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" -H "Idempotency-Key: demo-1" -d '{"title":"Scanner defekt"}' http://localhost:9080/api/tickets
 ```
 
 Wo was liegt:
@@ -224,3 +225,19 @@ Fällt er aus oder antwortet zu langsam, greifen Timeout, Retry, Circuit Breaker
 ## Telemetry
 
 Traces und Metriken gehen auf die Konsole des Servers (`src/main/config/liberty/server.env`). Im Dev-Modus siehst Du sie direkt, sonst in `target/liberty/wlp/usr/servers/defaultServer/logs/messages.log`.
+
+## Tokens für die REST-API
+
+Anlegen und Ändern über die REST-API verlangt ein JWT mit der Rolle `agent`, Lesen nicht. Gib Tokens für `curl` aus (der private Schlüssel unter `src/test/resources` ist ein Schulungsschlüssel):
+
+```bash
+java src/test/java/de/schulung/tickets/JwtTokens.java
+```
+
+Lege damit ein Ticket an – ersetze `<TOKEN>` durch das Token von `alice`:
+
+```bash
+curl -i -X POST http://localhost:9080/api/tickets -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" -d '{"title":"Mit Token angelegt"}'
+```
+
+Der Ticket-Import schickt ein eigenes Token mit (siehe `ticket-import/README.md`). Das Frontend unter `vorlagen/frontend/` schickt keines: Lesen funktioniert dort, Anlegen und Ändern beantwortet die API mit `401`.

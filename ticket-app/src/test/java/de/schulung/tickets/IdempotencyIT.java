@@ -21,6 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class IdempotencyIT {
 
+  private static final String AGENT_TOKEN = JwtTokens.token("alice", "agent");
+
   private static AssertDbConnection connection;
 
   @BeforeAll
@@ -33,6 +35,7 @@ class IdempotencyIT {
 
   private static Response post(String key, String title) {
     return given()
+        .auth().oauth2(AGENT_TOKEN)
         .contentType(ContentType.JSON)
         .header("Idempotency-Key", key)
         .body("""
@@ -91,6 +94,7 @@ class IdempotencyIT {
     String title = "Test " + UUID.randomUUID();
     for (int i = 0; i < 2; i++) {
       given()
+          .auth().oauth2(AGENT_TOKEN)
           .contentType(ContentType.JSON)
           .body("""
               { "title": "%s" }

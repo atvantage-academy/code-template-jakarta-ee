@@ -29,6 +29,7 @@ import static org.hamcrest.Matchers.hasItem;
  */
 class AssigneeIT {
 
+  private static final String AGENT_TOKEN = JwtTokens.token("alice", "agent");
   private static final int USERS_PORT = 9081;
   private static WireMockServer usersService;
 
@@ -65,6 +66,7 @@ class AssigneeIT {
   @Test
   void ticketForKnownAssigneeIsCreated() {
     given()
+        .auth().oauth2(AGENT_TOKEN)
         .contentType(ContentType.JSON)
         .body("""
             { "title": "Test %s", "assignee": "alice" }
@@ -79,6 +81,7 @@ class AssigneeIT {
   @Test
   void ticketForUnknownAssigneeIsRejected() {
     given()
+        .auth().oauth2(AGENT_TOKEN)
         .contentType(ContentType.JSON)
         .body("""
             { "title": "Test %s", "assignee": "nobody" }
