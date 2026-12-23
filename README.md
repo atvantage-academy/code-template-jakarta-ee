@@ -20,17 +20,17 @@ Sie sind auch dort erreichbar, wo github.com gesperrt ist:
 
 ➜ [Musterlösungen als Seiten](https://atvantage-academy.github.io/code-template-jakarta-ee/)
 
-Gebaut werden sie aus den Pull Requests (`.github/workflows/pages.yml`, Generator unter
-`.github/pages/`) – bei jedem Push auf `main`, bei jeder Änderung an einem Pull Request und
-von Hand mit `gh workflow run pages.yml`. Die lokale Vorschau beschreibt
-[`.github/pages/README-local.md`](.github/pages/README-local.md). Jeder Pull Request wird
-außerdem gebaut und getestet (`.github/workflows/build.yml`, `mvn verify`).
+Gebaut werden sie aus den Pull Requests mit dem Werkzeug aus [academy-toolbox](https://github.com/atvantage-academy/academy-toolbox)
+(Aufruf in `.github/workflows/pages.yml`) – bei jedem Push auf `main`, bei jeder Änderung an
+einem Pull Request und von Hand mit `gh workflow run pages.yml`. Die Seite einer Lösung liegt
+unter ihrem Branch, etwa `…/code-template-jakarta-ee/loesung/jsp/`. Die lokale Vorschau
+beschreibt die [README der Toolbox](https://github.com/atvantage-academy/academy-toolbox#lokale-vorschau). Jeder Pull Request wird außerdem gebaut und getestet
+(`.github/workflows/build.yml`, `mvn verify`).
 
 Die Versionsauswahl der Seiten ordnet die Lösungen nach der Reihenfolge der Übungen im Kurs,
-nicht nach der Nummer des Pull Requests. Dafür beginnt der Titel jedes Pull Requests mit dem
-Index der Übung in eckigen Klammern – ihrer Stelle in der Reihenfolge der Module des Kurses
-(`training.yml` im Konzept), etwa `[15] Lösung: …` für den Test im CDI-Container, der direkt
-auf Onion Architecture 3/3 folgt. In der Auswahl erscheint der Index nicht.
+nicht nach der Nummer des Pull Requests: Reihenfolge und Titel stehen unter `solutions` in
+[`.github/pages/config.yml`](.github/pages/config.yml). Eine neue Lösung bekommt dort ihren
+Eintrag an der Stelle ihrer Übung; fehlt er, erscheint sie am Ende.
 
 ## Ein Projekt, das mitwächst
 
